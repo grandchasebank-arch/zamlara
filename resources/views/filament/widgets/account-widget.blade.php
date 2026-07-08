@@ -1,4 +1,4 @@
-@php
+`@php
     $user = filament()->auth()->user();
 @endphp
 

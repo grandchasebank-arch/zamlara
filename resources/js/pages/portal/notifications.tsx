@@ -56,51 +56,47 @@ export default function Notifications({ notifications }: NotificationsProps) {
                 </CardHeader>
                 <CardContent>
                     {notifications.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">No notifications yet.</p>
+                        <p className="text-muted-foreground text-sm">No notifications yet.</p>
                     ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Title</TableHead>
-                                    <TableHead>Type</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Date</TableHead>
-                                    <TableHead className="text-right">Action</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {notifications.map((notification) => (
-                                    <TableRow key={notification.id}>
-                                        <TableCell>
-                                            <div className="font-medium">{notification.title}</div>
-                                            <div className="text-xs text-muted-foreground">{notification.message}</div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge variant="outline">{notification.kind}</Badge>
-                                        </TableCell>
-                                        <TableCell>
-                                            {notification.unread ? (
-                                                <Badge>Unread</Badge>
-                                            ) : (
-                                                <Badge variant="secondary">Read</Badge>
-                                            )}
-                                        </TableCell>
-                                        <TableCell>
-                                            {notification.created_at
-                                                ? new Date(notification.created_at).toLocaleDateString()
-                                                : '—'}
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            {notification.unread && (
-                                                <Button variant="outline" size="sm" onClick={() => markRead(notification.id)}>
-                                                    Mark read
-                                                </Button>
-                                            )}
-                                        </TableCell>
+                        <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="min-w-[12rem] px-4 py-3">Title</TableHead>
+                                        <TableHead className="px-4 py-3 whitespace-nowrap">Type</TableHead>
+                                        <TableHead className="px-4 py-3 whitespace-nowrap">Status</TableHead>
+                                        <TableHead className="px-4 py-3 whitespace-nowrap">Date</TableHead>
+                                        <TableHead className="px-4 py-3 text-right whitespace-nowrap">Action</TableHead>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                </TableHeader>
+                                <TableBody>
+                                    {notifications.map((notification) => (
+                                        <TableRow key={notification.id}>
+                                            <TableCell className="max-w-md px-4 py-3 align-middle">
+                                                <div className="font-medium">{notification.title}</div>
+                                                <div className="text-muted-foreground line-clamp-2 text-xs">{notification.message}</div>
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3 align-middle whitespace-nowrap">
+                                                <Badge variant="outline">{notification.kind}</Badge>
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3 align-middle whitespace-nowrap">
+                                                {notification.unread ? <Badge>Unread</Badge> : <Badge variant="secondary">Read</Badge>}
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3 align-middle whitespace-nowrap">
+                                                {notification.created_at ? new Date(notification.created_at).toLocaleDateString() : '—'}
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3 text-right align-middle whitespace-nowrap">
+                                                {notification.unread && (
+                                                    <Button variant="outline" size="sm" onClick={() => markRead(notification.id)}>
+                                                        Mark read
+                                                    </Button>
+                                                )}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
                     )}
                 </CardContent>
             </Card>

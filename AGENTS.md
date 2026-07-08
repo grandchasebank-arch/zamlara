@@ -5,6 +5,7 @@ Read these before any work:
 - [MIGRATION_NOTES.md](MIGRATION_NOTES.md) — Postgres→MySQL/Laravel schema decisions and porting notes
 - [API_STANDARDS.md](API_STANDARDS.md) — JSON envelope for `routes/api.php` only; Inertia portal uses `Inertia::render()`
 - [PROGRESS_CHECKLIST.md](PROGRESS_CHECKLIST.md) — Ordered build plan; check off items as they are completed
+- [UI_FIX_CHECKLIST.md](UI_FIX_CHECKLIST.md) — Portal UI: replace custom components with shadcn/ui
 
 ## Delegation — Copilot CLI
 

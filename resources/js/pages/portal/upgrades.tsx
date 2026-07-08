@@ -1,9 +1,5 @@
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CalloutCard } from '@/components/portal/callout-card';
 import { PageHero } from '@/components/portal/page-hero';
-import { SelectableCard } from '@/components/portal/selectable-card';
 import {
     PortalTable,
     PortalTableCard,
@@ -13,15 +9,29 @@ import {
     PortalTableRow,
     TableBody,
 } from '@/components/portal/portal-table-card';
+import { SelectableCard } from '@/components/portal/selectable-card';
 import { StatusBadge } from '@/components/portal/status-badge';
-import InputError from '@/components/input-error';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData, type UpgradeRequestRow } from '@/types';
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Head, router, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Info, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Upgrades', href: '/upgrades' }];
+
+const upgradeFormSchema = z.object({
+    to_tier: z.string().min(1, 'Select a tier to upgrade to'),
+});
+
+type UpgradeFormValues = z.infer<typeof upgradeFormSchema>;
 
 interface TierOption {
     name: string;
@@ -38,15 +48,35 @@ interface UpgradesProps {
 
 export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabled }: UpgradesProps) {
     const { member, flash } = usePage<SharedData>().props;
+    const [processing, setProcessing] = useState(false);
 
-    const { data, setData, post, processing, errors, reset } = useForm({
-        to_tier: '',
+    const form = useForm<UpgradeFormValues>({
+        resolver: zodResolver(upgradeFormSchema),
+        defaultValues: {
+            to_tier: '',
+        },
     });
 
-    const submit = (event: React.FormEvent) => {
-        event.preventDefault();
-        post('/upgrades', { onSuccess: () => reset('to_tier') });
-    };
+    const selectedTier = form.watch('to_tier');
+
+    const onSubmit = form.handleSubmit((values) => {
+        setProcessing(true);
+        router.post('/upgrades', values, {
+            onSuccess: () => {
+                form.reset({ to_tier: '' });
+            },
+            onError: (errors) => {
+                Object.entries(errors).forEach(([key, message]) => {
+                    if (key === 'portal') {
+                        form.setError('root', { message: String(message) });
+                        return;
+                    }
+                    form.setError(key as keyof UpgradeFormValues, { message: String(message) });
+                });
+            },
+            onFinish: () => setProcessing(false),
+        });
+    });
 
     const cancelRequest = (id: string) => {
         router.delete(`/upgrades/${id}`);
@@ -68,38 +98,52 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                 <PageHero icon={ArrowUpRight} title="Request upgrade" description={heroDescription} />
                 <CardContent className="space-y-6 p-6 md:p-8">
                     {!upgradeEnabled ? (
-                        <p className="text-sm text-muted-foreground">Upgrades are temporarily disabled.</p>
+                        <p className="text-muted-foreground text-sm">Upgrades are temporarily disabled.</p>
                     ) : availableTiers.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">You are already at the highest available tier.</p>
+                        <p className="text-muted-foreground text-sm">You are already at the highest available tier.</p>
                     ) : (
-                        <form onSubmit={submit} className="space-y-6">
-                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                {availableTiers.map((tier) => (
-                                    <SelectableCard
-                                        key={tier.name}
-                                        selected={data.to_tier === tier.name}
-                                        onSelect={() => setData('to_tier', tier.name)}
-                                        title={tier.label}
-                                        description={tier.price}
-                                        icon={
-                                            <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-                                                <Sparkles className="size-5 text-primary" />
+                        <Form {...form}>
+                            <form onSubmit={onSubmit} className="space-y-6">
+                                <FormField
+                                    control={form.control}
+                                    name="to_tier"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                                {availableTiers.map((tier) => (
+                                                    <SelectableCard
+                                                        key={tier.name}
+                                                        selected={field.value === tier.name}
+                                                        onSelect={() => field.onChange(tier.name)}
+                                                        title={tier.label}
+                                                        description={tier.price}
+                                                        icon={
+                                                            <div className="bg-primary/10 flex size-10 items-center justify-center rounded-full">
+                                                                <Sparkles className="text-primary size-5" />
+                                                            </div>
+                                                        }
+                                                    />
+                                                ))}
                                             </div>
-                                        }
-                                    />
-                                ))}
-                            </div>
-                            <InputError message={errors.to_tier} />
-                            <Button
-                                type="submit"
-                                disabled={processing || !data.to_tier}
-                                className={cn('w-full sm:w-auto', !data.to_tier && 'opacity-60')}
-                            >
-                                Submit request
-                            </Button>
-                        </form>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                {form.formState.errors.root && (
+                                    <p className="text-destructive text-sm font-medium">{form.formState.errors.root.message}</p>
+                                )}
+
+                                <Button
+                                    type="submit"
+                                    disabled={processing || !selectedTier}
+                                    className={cn('w-full sm:w-auto', !selectedTier && 'opacity-60')}
+                                >
+                                    Submit request
+                                </Button>
+                            </form>
+                        </Form>
                     )}
-                    <InputError message={errors.portal} />
                     <CalloutCard icon={Info} title="After you submit">
                         Upload payment receipts on the Receipts page to complete your upgrade request.
                     </CalloutCard>

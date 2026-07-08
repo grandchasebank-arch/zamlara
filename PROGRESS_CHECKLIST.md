@@ -101,5 +101,11 @@ Legend: `[x]` done · `[ ]` pending · `[~]` skipped
 
 ## UI Polish
 
-- [ ] **56.** Refactor Receipts page to use `PageHero` / `FormField` / `CalloutCard` / `SelectableCard` (matching Upgrades)
-- [ ] **57.** Refactor Notifications page for mobile stacked cards (matching Upgrades' responsive list)
+See **[UI_FIX_CHECKLIST.md](UI_FIX_CHECKLIST.md)** for the full shadcn/ui migration plan (priority: Form → Badge → Profile → welcome → cleanup).
+
+- [x] **56.** Forms → shadcn `Form` + zod (`receipts.tsx`, `upgrades.tsx`; `form-field.tsx` kept for profile)
+- [ ] **57.** Status pills → shadcn `Badge` variants (`status-badge.tsx` → theme tokens)
+- [ ] **58.** Profile / member info → shared `ProfileCard` (`Card` + `Avatar` + `Badge`)
+- [ ] **59.** Landing page → rebuild `welcome.tsx` on shadcn or remove if unused
+- [ ] **60.** Housekeeping — format `receipts.tsx` line endings; check `components/ui/` before new primitives
+- [ ] **61.** Refactor Notifications page for mobile stacked cards (matching Upgrades' responsive list)

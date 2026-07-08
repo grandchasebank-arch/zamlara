@@ -24,3 +24,6 @@ Homestead.yaml
 npm-debug.log
 yarn-error.log
 laravel12
+
+/.cursor/mcp.json
+/.cursor/settings.json
