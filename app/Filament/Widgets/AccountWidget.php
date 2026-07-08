@@ -2,19 +2,8 @@
 
 namespace App\Filament\Widgets;
 
-use Filament\Facades\Filament;
-use Filament\Widgets\Widget;
+use Filament\Widgets\AccountWidget as BaseAccountWidget;
 
-class AccountWidget extends Widget
+class AccountWidget extends BaseAccountWidget
 {
-    protected static ?int $sort = -3;
-
-    protected static bool $isLazy = false;
-
-    protected string $view = 'filament.widgets.account-widget';
-
-    public static function canView(): bool
-    {
-        return Filament::auth()->check();
-    }
 }
