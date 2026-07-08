@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AppNotification;
+use App\Services\FeatureFlagService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -38,12 +40,28 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        $member = $request->user()?->member;
+        $member?->loadMissing('badge');
+
         return array_merge(parent::share($request), [
-            ...parent::share($request),
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
+            ],
+            'member' => $member?->toApiArray(),
+            'featureFlags' => $member !== null
+                ? app(FeatureFlagService::class)->resolvedForMember($member)
+                : [],
+            'unreadNotificationCount' => $member !== null
+                ? AppNotification::query()
+                    ->where('member_id', $member->id)
+                    ->where('read', false)
+                    ->count()
+                : 0,
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
         ]);
     }

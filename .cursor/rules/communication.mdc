@@ -1,0 +1,10 @@
+---
+description: Keep agent responses short and direct
+alwaysApply: true
+---
+
+# Communication
+
+Keep every response short and direct — no long explanations, no restating what the user already knows, no "here's why" essays unless asked.
+
+Format: what you did, the code/diff, and one line only if something needs the user's decision.

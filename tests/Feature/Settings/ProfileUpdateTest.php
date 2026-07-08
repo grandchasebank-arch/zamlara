@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\Member;
 use App\Models\User;
+use Database\Seeders\TierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -77,6 +79,30 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_deleting_user_also_deletes_linked_member()
+    {
+        $this->seed(TierSeeder::class);
+
+        $user = User::factory()->create();
+
+        $member = Member::query()->create([
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'name' => $user->name,
+            'tier' => 'Explorer',
+        ]);
+
+        $this
+            ->actingAs($user)
+            ->delete('/settings/profile', [
+                'password' => 'password',
+            ])
+            ->assertRedirect('/');
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertDatabaseMissing('members', ['id' => $member->id]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

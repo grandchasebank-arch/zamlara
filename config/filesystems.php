@@ -45,6 +45,13 @@ return [
             'throw' => false,
         ],
 
+        'payment_receipts' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/payment-receipts'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

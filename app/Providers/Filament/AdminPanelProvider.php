@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Enums\AdminNavigationGroup;
 use App\Filament\Widgets\AccountWidget;
 use App\Filament\Widgets\AdminOverviewStats;
+use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -13,7 +14,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Http\Middleware\Authenticate;
+use Filament\Support\Enums\Width;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -29,16 +30,26 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->authGuard('admin')
             ->login()
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('20rem')
+            ->maxContentWidth(Width::Full)
             ->brandName(config('app.name').' Admin')
             ->colors([
                 'primary' => Color::Amber,
             ])
             ->navigationGroups([
                 NavigationGroup::make()
-                    ->label(AdminNavigationGroup::Content->getLabel()),
-                NavigationGroup::make()
                     ->label(AdminNavigationGroup::UserManagement->getLabel()),
+                NavigationGroup::make()
+                    ->label(AdminNavigationGroup::Operations->getLabel()),
+                NavigationGroup::make()
+                    ->label(AdminNavigationGroup::Membership->getLabel()),
+                NavigationGroup::make()
+                    ->label(AdminNavigationGroup::Communications->getLabel()),
+                NavigationGroup::make()
+                    ->label(AdminNavigationGroup::Content->getLabel()),
                 NavigationGroup::make()
                     ->label(AdminNavigationGroup::System->getLabel())
                     ->collapsed(),

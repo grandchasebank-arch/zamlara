@@ -1,0 +1,19 @@
+---
+description: Delegate mechanical/repetitive work to Copilot CLI; keep architecture and standards in the primary agent
+alwaysApply: true
+---
+
+# Delegation — Copilot CLI
+
+When a task is purely mechanical and repetitive — boilerplate test files, fixing linter/formatting errors, or generating near-identical CRUD files once a pattern is established — delegate that specific task to Copilot CLI instead of doing it yourself.
+
+**Never delegate:**
+
+- Architecture decisions
+- Schema changes
+- Anything touching `MIGRATION_NOTES.md` or `API_STANDARDS.md` rules
+
+**Coordination:**
+
+- Run one agent at a time; never have both editing simultaneously
+- Update `PROGRESS_CHECKLIST.md` yourself after Copilot CLI's output is reviewed and accepted

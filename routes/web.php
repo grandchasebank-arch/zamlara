@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\UserImpersonationController;
+use App\Http\Controllers\Portal\DashboardController;
+use App\Http\Controllers\Portal\NotificationController;
+use App\Http\Controllers\Portal\ProfileController;
+use App\Http\Controllers\Portal\ReceiptController;
+use App\Http\Controllers\Portal\UpgradeController;
 use App\Mail\TestEmail;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -14,10 +20,23 @@ Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+Route::middleware('auth:admin')->group(function () {
+    Route::get('admin/switch-user/{user}', [UserImpersonationController::class, 'switch'])
+        ->name('admin.switch-user');
+});
+
+Route::middleware(['auth', 'portal.member'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('profile', [ProfileController::class, 'edit'])->name('portal.profile');
+    Route::patch('profile', [ProfileController::class, 'update'])->name('portal.profile.update');
+    Route::get('upgrades', [UpgradeController::class, 'index'])->name('portal.upgrades');
+    Route::post('upgrades', [UpgradeController::class, 'store'])->name('portal.upgrades.store');
+    Route::delete('upgrades/{upgradeRequest}', [UpgradeController::class, 'destroy'])->name('portal.upgrades.destroy');
+    Route::get('receipts', [ReceiptController::class, 'index'])->name('portal.receipts');
+    Route::post('receipts', [ReceiptController::class, 'store'])->name('portal.receipts.store');
+    Route::get('notifications', [NotificationController::class, 'index'])->name('portal.notifications');
+    Route::patch('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('portal.notifications.read-all');
+    Route::patch('notifications/{notification}', [NotificationController::class, 'update'])->name('portal.notifications.update');
 });
 
 require __DIR__.'/settings.php';

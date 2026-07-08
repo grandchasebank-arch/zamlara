@@ -2,7 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\MemberClearance;
+use App\Enums\MemberRole;
+use App\Enums\MemberStatus;
 use App\Models\Category;
+use App\Models\Member;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -13,7 +17,7 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::query()->updateOrCreate(
+        $adminUser = User::query()->updateOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin User',
@@ -30,6 +34,42 @@ class AdminSeeder extends Seeder
                 'password' => 'password',
                 'email_verified_at' => now(),
                 'is_admin' => false,
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+                'email_verified_at' => now(),
+                'is_admin' => false,
+            ],
+        );
+
+        $testUser = User::query()->where('email', 'test@example.com')->firstOrFail();
+
+        Member::query()->updateOrCreate(
+            ['email' => $testUser->email],
+            [
+                'user_id' => $testUser->id,
+                'name' => $testUser->name,
+                'tier' => 'Explorer',
+                'status' => MemberStatus::Active,
+                'role' => MemberRole::Member,
+                'clearance' => MemberClearance::Full,
+            ],
+        );
+
+        Member::query()->updateOrCreate(
+            ['email' => $adminUser->email],
+            [
+                'user_id' => $adminUser->id,
+                'name' => $adminUser->name,
+                'tier' => 'Explorer',
+                'status' => MemberStatus::Active,
+                'role' => MemberRole::Admin,
+                'clearance' => MemberClearance::Internal,
             ],
         );
 

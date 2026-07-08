@@ -1,0 +1,26 @@
+---
+description: Portal UI — data-driven values and shared components
+alwaysApply: true
+---
+
+# Portal UI
+
+## Data-driven values
+
+Never hardcode values that already exist as data (tier names, prices, member fields, status labels, theme colors, layout spacing tokens). Pull from props, Inertia shared data, theme/CSS variables, or a single config constant.
+
+- Tier labels and prices → `availableTiers` / `member` props
+- Colors → Tailwind semantic tokens (`primary`, `muted`, `destructive`) or CSS variables
+- Spacing and max-widths → shared layout config (`PORTAL_MAX_WIDTHS`), not magic strings repeated per page
+
+## Shared components first
+
+Never duplicate a UI pattern across files. If the same card, form field, hero header, or callout appears more than once, extract a shared component first and reuse it everywhere.
+
+Existing portal primitives live in `resources/js/components/portal/`. Before creating a new component, check:
+
+- `resources/js/components/portal/` — portal-specific patterns
+- `resources/js/components/` — `Heading`, `InputError`, shadcn `ui/*`
+- `resources/js/layouts/` — layout wrappers
+
+Extract when a pattern is used or will be used on 2+ pages. Name clearly: `FormField`, `SelectableCard`, `PageHero`, `CalloutCard`.
