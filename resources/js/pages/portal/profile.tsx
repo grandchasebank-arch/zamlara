@@ -143,7 +143,7 @@ export default function Profile() {
                                         <Button type="button" variant="outline" size="sm" onClick={openFilePicker}>
                                             Change photo
                                         </Button>
-                                        <p className="text-xs text-muted-foreground">JPEG, PNG, or WebP. Max 2MB.</p>
+                                        <p className="text-xs text-muted-foreground">JPEG, PNG, or WebP. Max 5MB.</p>
                                         {progress && (
                                             <p className="text-xs text-muted-foreground">Uploading… {progress.percentage}%</p>
                                         )}

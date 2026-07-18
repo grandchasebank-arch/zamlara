@@ -61,7 +61,8 @@ class MemberProfileApiTest extends TestCase
         Sanctum::actingAs($user);
 
         $this->patchJson('/api/members/me', [
-            'name' => 'Updated Name',
+            'first_name' => 'Updated',
+            'last_name' => 'Name',
             'location' => 'Starbase',
             'avatar_url' => 'https://cdn.example.com/avatar.png',
         ])
@@ -69,6 +70,8 @@ class MemberProfileApiTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'data' => [
+                    'first_name' => 'Updated',
+                    'last_name' => 'Name',
                     'name' => 'Updated Name',
                     'location' => 'Starbase',
                     'avatar_url' => 'https://cdn.example.com/avatar.png',
@@ -77,6 +80,8 @@ class MemberProfileApiTest extends TestCase
 
         $this->assertDatabaseHas('members', [
             'user_id' => $user->id,
+            'first_name' => 'Updated',
+            'last_name' => 'Name',
             'name' => 'Updated Name',
             'location' => 'Starbase',
         ]);
