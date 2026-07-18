@@ -2,11 +2,9 @@
 
 namespace App\Services;
 
-use App\Enums\PaymentReceiptStatus;
 use App\Enums\UpgradeRequestStatus;
 use App\Exceptions\ApiDomainException;
 use App\Models\Member;
-use App\Models\PaymentReceipt;
 use App\Models\Settings;
 use App\Models\Tier;
 use App\Models\TierChangeHistory;
@@ -15,6 +13,8 @@ use Illuminate\Support\Collection;
 
 class UpgradeRequestService
 {
+    public function __construct(private UpgradeFundingService $funding) {}
+
     /**
      * Statuses where a request is still in progress (blocks duplicate to_tier).
      *
@@ -24,11 +24,7 @@ class UpgradeRequestService
     {
         return [
             UpgradeRequestStatus::Requested,
-            UpgradeRequestStatus::AwaitingPayment,
-            UpgradeRequestStatus::PaymentSubmitted,
             UpgradeRequestStatus::UnderReview,
-            UpgradeRequestStatus::PartiallyPaid,
-            UpgradeRequestStatus::Pending,
         ];
     }
 
@@ -39,24 +35,19 @@ class UpgradeRequestService
     {
         return [
             UpgradeRequestStatus::Requested,
-            UpgradeRequestStatus::AwaitingPayment,
-            UpgradeRequestStatus::Pending,
+            UpgradeRequestStatus::UnderReview,
         ];
     }
 
     /**
+     * Legacy payment receipt uploads (deprecated — use deposits).
+     *
      * @return list<UpgradeRequestStatus>
      */
     public static function uploadableStatuses(): array
     {
         return [
-            UpgradeRequestStatus::AwaitingPayment,
-            UpgradeRequestStatus::PaymentSubmitted,
             UpgradeRequestStatus::UnderReview,
-            UpgradeRequestStatus::PartiallyPaid,
-            UpgradeRequestStatus::Rejected,
-            UpgradeRequestStatus::Requested,
-            UpgradeRequestStatus::Pending,
         ];
     }
 
@@ -115,16 +106,21 @@ class UpgradeRequestService
             );
         }
 
+        $member->refresh();
         $toTier = Tier::query()->where('name', $toTierName)->firstOrFail();
+        $walletBalance = $member->balanceFloatNum;
+        $tierPrice = (float) $toTier->price;
 
-        return UpgradeRequest::query()->create([
+        $upgradeRequest = UpgradeRequest::query()->create([
             'member_id' => $member->id,
             'from_tier' => $fromTierName,
             'to_tier' => $toTierName,
-            'status' => UpgradeRequestStatus::AwaitingPayment,
-            'total_amount' => $toTier->price,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => $walletBalance,
+            'fully_funded' => $walletBalance >= $tierPrice,
         ]);
+
+        return $upgradeRequest->fresh(['member', 'toTier']);
     }
 
     /**
@@ -134,6 +130,7 @@ class UpgradeRequestService
     {
         return UpgradeRequest::query()
             ->where('member_id', $member->id)
+            ->with(['toTier', 'member'])
             ->orderByDesc('created_at')
             ->get();
     }
@@ -151,20 +148,7 @@ class UpgradeRequestService
         if (! in_array($upgradeRequest->status, self::cancellableStatuses(), true)) {
             throw new ApiDomainException(
                 errorCode: 'BAD_REQUEST',
-                message: 'Only requests awaiting payment can be cancelled.',
-                status: 400,
-            );
-        }
-
-        $hasAcceptedReceipt = PaymentReceipt::query()
-            ->where('upgrade_request_id', $upgradeRequest->id)
-            ->where('status', PaymentReceiptStatus::Accepted)
-            ->exists();
-
-        if ($hasAcceptedReceipt) {
-            throw new ApiDomainException(
-                errorCode: 'BAD_REQUEST',
-                message: 'Cannot cancel after a receipt has been accepted.',
+                message: 'Only in-flight requests can be cancelled.',
                 status: 400,
             );
         }
@@ -174,7 +158,14 @@ class UpgradeRequestService
 
     public function applyApprovedUpgrade(UpgradeRequest $upgradeRequest, Member $reviewer): void
     {
-        $upgradeRequest->loadMissing('member');
+        $upgradeRequest->loadMissing(['member', 'toTier']);
+
+        $tierPrice = (float) $upgradeRequest->toTier->price;
+        $member = $upgradeRequest->member;
+
+        $member->withdrawFloat($tierPrice, [
+            'upgrade_request_id' => $upgradeRequest->id,
+        ]);
 
         TierChangeHistory::query()->create([
             'member_id' => $upgradeRequest->member_id,
@@ -187,6 +178,16 @@ class UpgradeRequestService
         $upgradeRequest->member->update([
             'tier' => $upgradeRequest->to_tier,
         ]);
+    }
+
+    public function canApprove(UpgradeRequest $upgradeRequest): bool
+    {
+        $upgradeRequest->loadMissing('toTier');
+        $member = $upgradeRequest->member;
+        $member?->refresh();
+
+        return $member !== null
+            && $member->balanceFloatNum >= (float) $upgradeRequest->toTier->price;
     }
 
     /**

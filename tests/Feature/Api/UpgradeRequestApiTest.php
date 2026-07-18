@@ -44,7 +44,7 @@ class UpgradeRequestApiTest extends TestCase
                 'data' => [
                     'from_tier' => 'Explorer',
                     'to_tier' => 'Pioneer',
-                    'status' => UpgradeRequestStatus::AwaitingPayment->value,
+                    'status' => UpgradeRequestStatus::UnderReview->value,
                 ],
             ]);
 

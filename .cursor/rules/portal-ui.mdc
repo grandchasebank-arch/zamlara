@@ -24,3 +24,12 @@ Existing portal primitives live in `resources/js/components/portal/`. Before cre
 - `resources/js/layouts/` — layout wrappers
 
 Extract when a pattern is used or will be used on 2+ pages. Name clearly: `FormField`, `SelectableCard`, `PageHero`, `CalloutCard`.
+
+## No horizontal overflow (mobile)
+
+Portal pages must not cause page-level horizontal scroll on small screens (especially iOS).
+
+- Shell/layout: keep `min-w-0 max-w-full overflow-x-clip` on portal content wrappers
+- Wide tables: scroll **inside** `PortalTable` (`overflow-x-auto`), never expand the page
+- Badges/labels: use compact status text; truncate with `max-w-full` / `min-w-0`
+- Flex rows: prefer `flex-col` on mobile, or `min-w-0` + `shrink` on long text children

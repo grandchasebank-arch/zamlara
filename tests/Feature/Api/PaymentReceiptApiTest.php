@@ -43,9 +43,9 @@ class PaymentReceiptApiTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::AwaitingPayment,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         Sanctum::actingAs($user);
@@ -72,7 +72,7 @@ class PaymentReceiptApiTest extends TestCase
         ]);
 
         $this->assertSame(
-            UpgradeRequestStatus::PaymentSubmitted,
+            UpgradeRequestStatus::UnderReview,
             $upgradeRequest->fresh()->status,
         );
 
@@ -81,6 +81,8 @@ class PaymentReceiptApiTest extends TestCase
 
     public function test_receipt_upload_requires_feature_flag(): void
     {
+        FeatureFlag::query()->where('key', 'receipt_upload')->update(['enabled' => false]);
+
         $user = User::factory()->create();
         $member = Member::query()->create([
             'user_id' => $user->id,
@@ -93,9 +95,9 @@ class PaymentReceiptApiTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::AwaitingPayment,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         Sanctum::actingAs($user);

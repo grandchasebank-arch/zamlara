@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Enums\MemberRole;
+use App\Models\Admin;
 use App\Models\Member;
 use App\Models\ProfitDistribution;
 use App\Models\User;
@@ -67,6 +68,7 @@ class ProfitDistributionApiTest extends TestCase
     public function test_admin_can_list_all_profit_distributions(): void
     {
         $adminUser = User::factory()->create();
+        Admin::factory()->create(['email' => $adminUser->email, 'name' => $adminUser->name]);
         Member::query()->create([
             'user_id' => $adminUser->id,
             'email' => $adminUser->email,

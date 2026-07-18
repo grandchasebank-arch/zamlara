@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\User;
 
 use App\Enums\PaymentReceiptStatus;
-use App\Enums\UpgradeRequestStatus;
 use App\Exceptions\ApiDomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StorePaymentReceiptRequest;
@@ -80,10 +79,6 @@ class PaymentReceiptController extends Controller
                 'member_note' => $request->validated('member_note'),
                 'status' => PaymentReceiptStatus::PendingReview,
                 'submitted_at' => now(),
-            ]);
-
-            $upgradeRequest->update([
-                'status' => UpgradeRequestStatus::PaymentSubmitted,
             ]);
         } catch (ApiDomainException $exception) {
             return ApiResponse::error($exception->getMessage(), $exception->errorCode, $exception->status);

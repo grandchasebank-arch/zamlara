@@ -30,10 +30,8 @@ class UpgradeRequestForm
                         Select::make('status')
                             ->options(UpgradeRequestStatus::class)
                             ->required(),
-                        TextInput::make('total_amount')->numeric()->prefix('$')->disabled()->dehydrated(),
-                        TextInput::make('amount_paid')->numeric()->prefix('$')->disabled()->dehydrated(),
-                        TextInput::make('payment_reference')->disabled()->dehydrated(),
-                        Toggle::make('payment_verified')->disabled()->dehydrated(),
+                        TextInput::make('funded_amount')->numeric()->prefix('$')->disabled()->dehydrated(),
+                        Toggle::make('fully_funded')->disabled()->dehydrated(),
                         DateTimePicker::make('reviewed_at')->disabled()->dehydrated(),
                         Textarea::make('admin_notes')->rows(4)->columnSpanFull(),
                     ]),

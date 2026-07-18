@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Enums\MemberRole;
 use App\Enums\PaymentReceiptStatus;
 use App\Enums\UpgradeRequestStatus;
+use App\Models\Admin;
 use App\Models\Member;
 use App\Models\PaymentReceipt;
 use App\Models\TierChangeHistory;
@@ -39,9 +40,9 @@ class AdminUpgradeReviewApiTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $receipt = PaymentReceipt::query()->create([
@@ -64,7 +65,7 @@ class AdminUpgradeReviewApiTest extends TestCase
             'status' => PaymentReceiptStatus::Accepted->value,
         ])
             ->assertOk()
-            ->assertJsonPath('data.request.status', UpgradeRequestStatus::PartiallyPaid->value)
+            ->assertJsonPath('data.request.status', UpgradeRequestStatus::UnderReview->value)
             ->assertJsonPath('data.receipt.status', PaymentReceiptStatus::Accepted->value);
     }
 
@@ -81,9 +82,9 @@ class AdminUpgradeReviewApiTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $receipt = PaymentReceipt::query()->create([
@@ -104,7 +105,7 @@ class AdminUpgradeReviewApiTest extends TestCase
         ])
             ->assertOk()
             ->assertJsonPath('data.receipt.status', PaymentReceiptStatus::Rejected->value)
-            ->assertJsonPath('data.request.amount_paid', '0.00');
+            ->assertJsonPath('data.request.status', UpgradeRequestStatus::UnderReview->value);
     }
 
     public function test_admin_approval_writes_tier_change_history_and_updates_member_tier(): void
@@ -115,14 +116,16 @@ class AdminUpgradeReviewApiTest extends TestCase
             'name' => 'Member User',
             'tier' => 'Explorer',
         ]);
+        $member->depositFloat(4000);
+        $member->refresh();
 
         $request = UpgradeRequest::query()->create([
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PartiallyPaid,
-            'total_amount' => 4000,
-            'amount_paid' => 4000,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 4000,
+            'fully_funded' => true,
         ]);
 
         Sanctum::actingAs($admin['user']);
@@ -146,6 +149,9 @@ class AdminUpgradeReviewApiTest extends TestCase
         ]);
 
         $this->assertSame(1, TierChangeHistory::query()->count());
+
+        $member->refresh();
+        $this->assertSame(0.0, $member->balanceFloatNum);
     }
 
     /**
@@ -154,6 +160,7 @@ class AdminUpgradeReviewApiTest extends TestCase
     private function createAdmin(): array
     {
         $user = User::factory()->create();
+        Admin::factory()->create(['email' => $user->email, 'name' => $user->name]);
         $member = Member::query()->create([
             'user_id' => $user->id,
             'email' => $user->email,

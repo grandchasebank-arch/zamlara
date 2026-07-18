@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Members\Tables;
 
-use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
 use App\Models\Member;
 use App\Services\NotificationService;
@@ -11,6 +10,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -37,14 +37,14 @@ class MembersTable
                     ->badge()
                     ->color('gray')
                     ->sortable(),
-                TextColumn::make('role')
-                    ->badge()
-                    ->color(fn (MemberRole $state): string => $state === MemberRole::Admin ? 'warning' : 'info'),
                 TextColumn::make('status')
                     ->badge()
+                    ->formatStateUsing(fn (MemberStatus $state): string => $state->label())
                     ->color(fn (MemberStatus $state): string => match ($state) {
                         MemberStatus::Active => 'success',
-                        MemberStatus::Inactive => 'danger',
+                        MemberStatus::Inactive => 'gray',
+                        MemberStatus::Blocked => 'danger',
+                        MemberStatus::Dormant => 'warning',
                     }),
                 TextColumn::make('user.email')
                     ->label('Login account')
@@ -58,16 +58,10 @@ class MembersTable
             ->filters([
                 SelectFilter::make('tier')
                     ->options(fn (): array => Member::query()->distinct()->orderBy('tier')->pluck('tier', 'tier')->all()),
-                SelectFilter::make('role')
-                    ->options([
-                        'member' => 'Member',
-                        'admin' => 'Admin',
-                    ]),
                 SelectFilter::make('status')
-                    ->options([
-                        MemberStatus::Active->value => 'Active',
-                        MemberStatus::Inactive->value => 'Inactive',
-                    ]),
+                    ->options(collect(MemberStatus::cases())->mapWithKeys(
+                        fn (MemberStatus $status): array => [$status->value => $status->label()],
+                    )->all()),
             ])
             ->recordActions([
                 EditAction::make()
@@ -81,9 +75,22 @@ class MembersTable
                         ->form([
                             TextInput::make('title')->required()->maxLength(255),
                             Textarea::make('message')->required()->rows(4),
+                            Toggle::make('send_email')
+                                ->label('Also send email')
+                                ->default(false),
                         ])
                         ->action(function (Collection $records, array $data, NotificationService $notifications): void {
                             foreach ($records as $member) {
+                                if ($data['send_email'] ?? false) {
+                                    $notifications->notifyMemberMessage(
+                                        $member,
+                                        $data['title'],
+                                        $data['message'],
+                                    );
+
+                                    continue;
+                                }
+
                                 $notifications->create(
                                     $member,
                                     'system',

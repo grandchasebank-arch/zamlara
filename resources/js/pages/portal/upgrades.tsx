@@ -19,8 +19,8 @@ import PortalLayout from '@/layouts/portal/portal-layout';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData, type UpgradeRequestRow } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Head, router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Info, Sparkles } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Info, Sparkles, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -37,6 +37,7 @@ interface TierOption {
     name: string;
     label: string;
     price: string;
+    priceValue?: number;
     rank: number;
 }
 
@@ -44,9 +45,14 @@ interface UpgradesProps {
     upgradeRequests: (UpgradeRequestRow & { can_cancel: boolean })[];
     availableTiers: TierOption[];
     upgradeEnabled: boolean;
+    walletBalance: number;
 }
 
-export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabled }: UpgradesProps) {
+function formatMoney(value: number): string {
+    return `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabled, walletBalance }: UpgradesProps) {
     const { member, flash } = usePage<SharedData>().props;
     const [processing, setProcessing] = useState(false);
 
@@ -58,6 +64,7 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
     });
 
     const selectedTier = form.watch('to_tier');
+    const selectedTierMeta = availableTiers.find((tier) => tier.name === selectedTier);
 
     const onSubmit = form.handleSubmit((values) => {
         setProcessing(true);
@@ -85,7 +92,7 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
     const heroDescription = member ? `Current tier: ${member.tier}` : undefined;
 
     return (
-        <PortalLayout breadcrumbs={breadcrumbs} title="Upgrades" description="Request a membership tier upgrade" maxWidth="4xl">
+        <PortalLayout breadcrumbs={breadcrumbs} title="Upgrades" description="Request a membership tier upgrade" page="upgrades">
             <Head title="Upgrades" />
 
             {flash.success && (
@@ -93,6 +100,21 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                     <AlertDescription>{flash.success}</AlertDescription>
                 </Alert>
             )}
+
+            <Card className="border-primary/20 bg-primary/5 border shadow-sm">
+                <CardContent className="flex items-center justify-between gap-4 p-6">
+                    <div>
+                        <p className="text-muted-foreground text-sm">Wallet balance</p>
+                        <p className="text-2xl font-bold">{formatMoney(walletBalance)}</p>
+                    </div>
+                    <Button asChild variant="outline" size="sm">
+                        <Link href="/deposits">
+                            <Wallet className="size-4" />
+                            Top up wallet
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
 
             <Card className="overflow-hidden border shadow-md">
                 <PageHero icon={ArrowUpRight} title="Request upgrade" description={heroDescription} />
@@ -130,6 +152,15 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                                     )}
                                 />
 
+                                {selectedTierMeta && (
+                                    <CalloutCard icon={Info} title="Funding at submit">
+                                        {formatMoney(walletBalance)} of {selectedTierMeta.price} covered
+                                        {walletBalance < (selectedTierMeta.priceValue ?? 0)
+                                            ? ` — ${formatMoney((selectedTierMeta.priceValue ?? 0) - walletBalance)} still needed`
+                                            : ' — fully covered'}
+                                    </CalloutCard>
+                                )}
+
                                 {form.formState.errors.root && (
                                     <p className="text-destructive text-sm font-medium">{form.formState.errors.root.message}</p>
                                 )}
@@ -144,15 +175,15 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                             </form>
                         </Form>
                     )}
-                    <CalloutCard icon={Info} title="After you submit">
-                        Upload payment receipts on the Receipts page to complete your upgrade request.
+                    <CalloutCard icon={Info} title="Underfunded requests are allowed">
+                        You can submit an upgrade before your wallet fully covers the tier price. Top up on the Deposits page any time.
                     </CalloutCard>
                 </CardContent>
             </Card>
 
             <PortalTableCard
                 title="Your requests"
-                description="Track and cancel in-flight upgrade requests."
+                description="Track funding progress and cancel in-flight requests."
                 isEmpty={upgradeRequests.length === 0}
                 emptyMessage="No upgrade requests yet."
             >
@@ -164,6 +195,7 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                                     <PortalTableRow>
                                         <PortalTableHead>From</PortalTableHead>
                                         <PortalTableHead>To</PortalTableHead>
+                                        <PortalTableHead>Funding</PortalTableHead>
                                         <PortalTableHead>Status</PortalTableHead>
                                         <PortalTableHead className="text-right">Actions</PortalTableHead>
                                     </PortalTableRow>
@@ -174,14 +206,34 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                                             <PortalTableCell>{request.from_tier}</PortalTableCell>
                                             <PortalTableCell>{request.to_tier}</PortalTableCell>
                                             <PortalTableCell>
+                                                <div className="space-y-1">
+                                                    <p className="text-sm">
+                                                        {formatMoney(Number(request.funded_amount))} of {formatMoney(Number(request.tier_price))}{' '}
+                                                        covered
+                                                    </p>
+                                                    {Number(request.shortfall) > 0 && (
+                                                        <p className="text-muted-foreground text-xs">
+                                                            {formatMoney(Number(request.shortfall))} still needed
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </PortalTableCell>
+                                            <PortalTableCell>
                                                 <StatusBadge status={request.status} />
                                             </PortalTableCell>
                                             <PortalTableCell className="text-right">
-                                                {request.can_cancel && (
-                                                    <Button variant="outline" size="sm" onClick={() => cancelRequest(request.id)}>
-                                                        Cancel
-                                                    </Button>
-                                                )}
+                                                <div className="flex justify-end gap-2">
+                                                    {Number(request.shortfall) > 0 && (
+                                                        <Button asChild variant="secondary" size="sm">
+                                                            <Link href={`/deposits/new?amount=${request.shortfall}`}>Top up now</Link>
+                                                        </Button>
+                                                    )}
+                                                    {request.can_cancel && (
+                                                        <Button variant="outline" size="sm" onClick={() => cancelRequest(request.id)}>
+                                                            Cancel
+                                                        </Button>
+                                                    )}
+                                                </div>
                                             </PortalTableCell>
                                         </PortalTableRow>
                                     ))}
@@ -197,6 +249,14 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                                         </span>
                                         <StatusBadge status={request.status} />
                                     </div>
+                                    <p className="text-muted-foreground text-sm">
+                                        {formatMoney(Number(request.funded_amount))} of {formatMoney(Number(request.tier_price))} covered
+                                    </p>
+                                    {Number(request.shortfall) > 0 && (
+                                        <Button asChild variant="secondary" size="sm" className="w-full">
+                                            <Link href={`/deposits/new?amount=${request.shortfall}`}>Top up now</Link>
+                                        </Button>
+                                    )}
                                     {request.can_cancel && (
                                         <Button variant="outline" size="sm" className="w-full" onClick={() => cancelRequest(request.id)}>
                                             Cancel

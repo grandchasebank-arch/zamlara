@@ -111,10 +111,6 @@ class ReceiptController extends Controller
                 'status' => PaymentReceiptStatus::PendingReview,
                 'submitted_at' => now(),
             ]);
-
-            $upgradeRequest->update([
-                'status' => UpgradeRequestStatus::PaymentSubmitted,
-            ]);
         } catch (ApiDomainException $exception) {
             return $this->backWithDomainError($exception);
         }

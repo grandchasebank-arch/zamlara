@@ -28,7 +28,7 @@ class ReceiptReviewServiceTest extends TestCase
         $this->service = new ReceiptReviewService;
     }
 
-    public function test_accept_sets_partially_paid_when_amount_is_below_total(): void
+    public function test_accept_updates_receipt_only(): void
     {
         [$member, $reviewer, $request] = $this->createRequestPair();
 
@@ -38,26 +38,15 @@ class ReceiptReviewServiceTest extends TestCase
 
         $request->refresh();
 
-        $this->assertSame('1500.00', $request->amount_paid);
-        $this->assertSame(UpgradeRequestStatus::PartiallyPaid, $request->status);
+        $this->assertSame(UpgradeRequestStatus::UnderReview, $request->status);
+        $this->assertDatabaseHas('payment_receipts', [
+            'id' => $receipt->id,
+            'status' => PaymentReceiptStatus::Accepted->value,
+            'reviewed_by' => $reviewer->id,
+        ]);
     }
 
-    public function test_accept_does_not_auto_approve_when_amount_reaches_total(): void
-    {
-        [$member, $reviewer, $request] = $this->createRequestPair();
-
-        $receipt = $this->createReceipt($request, $member, 4000);
-
-        $this->service->accept($receipt, $reviewer);
-
-        $request->refresh();
-
-        $this->assertSame('4000.00', $request->amount_paid);
-        $this->assertNotSame(UpgradeRequestStatus::Approved, $request->status);
-        $this->assertSame(UpgradeRequestStatus::PaymentSubmitted, $request->status);
-    }
-
-    public function test_reject_does_not_change_amount_paid(): void
+    public function test_reject_updates_receipt_only(): void
     {
         [$member, $reviewer, $request] = $this->createRequestPair();
 
@@ -67,7 +56,7 @@ class ReceiptReviewServiceTest extends TestCase
 
         $request->refresh();
 
-        $this->assertSame('0.00', $request->amount_paid);
+        $this->assertSame(UpgradeRequestStatus::UnderReview, $request->status);
         $this->assertDatabaseHas('payment_receipts', [
             'id' => $receipt->id,
             'status' => PaymentReceiptStatus::Rejected->value,
@@ -101,9 +90,9 @@ class ReceiptReviewServiceTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         return [$member, $reviewer, $request];

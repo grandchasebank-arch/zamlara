@@ -69,8 +69,7 @@ class NotificationsPageTest extends TestCase
 
         $this->actingAs($user)
             ->patch("/notifications/{$first->id}")
-            ->assertRedirect(route('portal.notifications'))
-            ->assertSessionHas('success');
+            ->assertRedirect(route('portal.notifications'));
 
         $this->assertDatabaseHas('app_notifications', [
             'id' => $first->id,

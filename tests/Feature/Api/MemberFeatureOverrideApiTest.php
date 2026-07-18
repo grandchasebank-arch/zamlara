@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Enums\MemberRole;
+use App\Models\Admin;
 use App\Models\Member;
 use App\Models\MemberFeatureOverride;
 use App\Models\User;
@@ -27,6 +28,7 @@ class MemberFeatureOverrideApiTest extends TestCase
     public function test_admin_can_set_and_clear_member_feature_override(): void
     {
         $adminUser = User::factory()->create();
+        Admin::factory()->create(['email' => $adminUser->email, 'name' => $adminUser->name]);
         $adminMember = Member::query()->create([
             'user_id' => $adminUser->id,
             'email' => $adminUser->email,

@@ -18,6 +18,7 @@ class AppNotification extends Model
     protected $fillable = [
         'member_id',
         'type',
+        'icon',
         'title',
         'message',
         'read',
@@ -46,6 +47,7 @@ class AppNotification extends Model
             'id' => $this->id,
             'member_id' => $this->member_id,
             'kind' => $this->type,
+            'icon' => $this->icon,
             'title' => $this->title,
             'message' => $this->message,
             'unread' => ! $this->read,

@@ -1,9 +1,10 @@
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { PORTAL_LAYOUT_DEFAULTS, resolvePortalMaxWidthClass, resolvePortalPageMaxWidth } from '@/layouts/portal/portal-layout-config';
 import { cn } from '@/lib/utils';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
 
 const sidebarNavItems: NavItem[] = [
     {
@@ -24,13 +25,16 @@ const sidebarNavItems: NavItem[] = [
 ];
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
-    const currentPath = window.location.pathname;
+    const { portalTheme } = usePage<SharedData>().props;
+    const layout = portalTheme?.layout ?? PORTAL_LAYOUT_DEFAULTS;
+    const maxWidth = resolvePortalPageMaxWidth('settings', layout);
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
 
     return (
-        <div className="px-4 py-6">
+        <div className={cn('px-4 py-6', resolvePortalMaxWidthClass(maxWidth, layout))}>
             <Heading title="Settings" description="Manage your profile and account settings" />
 
-            <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
+            <div className="flex flex-col space-y-8 lg:flex-row lg:space-x-12 lg:space-y-0">
                 <aside className="w-full max-w-xl lg:w-48">
                     <nav className="flex flex-col space-y-1 space-x-0">
                         {sidebarNavItems.map((item) => (

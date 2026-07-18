@@ -36,9 +36,7 @@ class NotificationController extends Controller
 
         $this->notifications->markRead($member, $notification);
 
-        return redirect()
-            ->route('portal.notifications')
-            ->with('success', 'Notification marked as read.');
+        return redirect()->route('portal.notifications');
     }
 
     public function markAllRead(Request $request)

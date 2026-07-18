@@ -18,6 +18,7 @@ class DashboardController extends Controller
             ? []
             : UpgradeRequest::query()
                 ->where('member_id', $member->id)
+                ->with(['toTier', 'member'])
                 ->orderByDesc('created_at')
                 ->limit(10)
                 ->get()

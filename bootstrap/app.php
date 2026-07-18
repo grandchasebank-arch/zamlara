@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Trust ngrok / reverse-proxy headers so HTTPS and asset URLs are correct.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'member' => EnsureHasMember::class,
             'member.admin' => EnsureMemberIsAdmin::class,

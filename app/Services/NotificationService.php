@@ -4,12 +4,24 @@ namespace App\Services;
 
 use App\Enums\PaymentReceiptStatus;
 use App\Enums\UpgradeRequestStatus;
+use App\Mail\AdminQueueAlertMail;
+use App\Mail\DepositStatusMail;
+use App\Mail\MemberMessageMail;
+use App\Mail\ReceiptReviewMail;
+use App\Mail\UpgradeStatusMail;
+use App\Mail\WelcomeMail;
 use App\Models\AppNotification;
+use App\Models\Deposit;
 use App\Models\Member;
+use App\Models\PaymentReceipt;
+use App\Models\UpgradeRequest;
+use App\Support\MemberNotificationCopy;
 use Illuminate\Support\Collection;
 
 class NotificationService
 {
+    public function __construct(private MailDeliveryService $mail) {}
+
     /**
      * @return Collection<int, AppNotification>
      */
@@ -21,11 +33,12 @@ class NotificationService
             ->get();
     }
 
-    public function create(Member $member, string $type, string $title, string $message): AppNotification
+    public function create(Member $member, string $type, string $title, string $message, ?string $icon = null): AppNotification
     {
         return AppNotification::query()->create([
             'member_id' => $member->id,
             'type' => $type,
+            'icon' => $icon,
             'title' => $title,
             'message' => $message,
             'read' => false,
@@ -54,88 +67,99 @@ class NotificationService
             ->update(['read' => true]);
     }
 
+    public function notifyWelcome(Member $member): void
+    {
+        $this->mail->sendToMember($member, new WelcomeMail($member));
+    }
+
+    public function notifyMemberMessage(Member $member, string $title, string $message): void
+    {
+        $this->create($member, 'system', $title, $message);
+        $this->sendMemberEmail($member, $title, $message);
+    }
+
+    public function sendMemberEmail(Member $member, string $title, string $message): void
+    {
+        $this->mail->sendToMember($member, new MemberMessageMail($member, $title, $message));
+    }
+
     public function notifyUpgradeStatus(
         Member $member,
         UpgradeRequestStatus|string $status,
         ?string $adminNotes = null,
+        ?UpgradeRequest $upgradeRequest = null,
     ): void {
         $statusValue = $status instanceof UpgradeRequestStatus ? $status->value : $status;
-        $content = $this->upgradeContent($statusValue, $adminNotes);
+        $content = MemberNotificationCopy::upgrade($statusValue, $adminNotes);
 
         if ($content === null) {
             return;
         }
 
-        $this->create($member, 'upgrade', $content['title'], $content['message']);
+        $this->create($member, $content['type'], $content['title'], $content['message']);
+
+        if ($upgradeRequest !== null) {
+            $this->mail->sendToMember(
+                $member,
+                new UpgradeStatusMail($member, $upgradeRequest, $statusValue, $adminNotes),
+            );
+        }
+
+        if ($statusValue === UpgradeRequestStatus::Requested->value) {
+            $this->mail->sendToSupport(new AdminQueueAlertMail(
+                'upgrade_requested',
+                $member,
+                upgradeRequest: $upgradeRequest,
+            ));
+        }
     }
 
     public function notifyReceiptReview(
         Member $member,
         PaymentReceiptStatus $status,
         ?string $adminNote = null,
+        ?PaymentReceipt $receipt = null,
     ): void {
-        $content = match ($status) {
-            PaymentReceiptStatus::Accepted => [
-                'title' => 'Payment Receipt Accepted',
-                'message' => 'Your payment receipt was verified.',
-            ],
-            PaymentReceiptStatus::Rejected => [
-                'title' => 'Payment Receipt Update',
-                'message' => $adminNote
-                    ? "We couldn't verify this receipt. Admin note: {$adminNote}"
-                    : "We couldn't verify this receipt. Please resubmit or contact support.",
-            ],
-            default => null,
-        };
+        $content = MemberNotificationCopy::receipt($status, $adminNote);
 
         if ($content === null) {
             return;
         }
 
-        $this->create($member, 'receipt', $content['title'], $content['message']);
+        $this->create($member, $content['type'], $content['title'], $content['message']);
+
+        if ($receipt !== null) {
+            $this->mail->sendToMember(
+                $member,
+                new ReceiptReviewMail($member, $receipt, $status, $adminNote),
+            );
+        }
     }
 
-    /**
-     * @return array{title: string, message: string}|null
-     */
-    private function upgradeContent(string $status, ?string $adminNotes): ?array
+    public function notifyDepositStatus(Member $member, string $outcome, Deposit $deposit): void
     {
-        return match ($status) {
-            UpgradeRequestStatus::Requested->value => [
-                'title' => 'Upgrade Request Received',
-                'message' => "We've received your request. Next step: payment instructions.",
-            ],
-            UpgradeRequestStatus::AwaitingPayment->value => [
-                'title' => 'Awaiting Payment',
-                'message' => 'Contact our team for secure payment instructions. Upload your receipt once you\'ve paid.',
-            ],
-            UpgradeRequestStatus::PaymentSubmitted->value => [
-                'title' => 'Receipt Received',
-                'message' => "Your receipt is in. We'll review it within 24 hours.",
-            ],
-            UpgradeRequestStatus::Pending->value => [
-                'title' => 'Upgrade Request Submitted',
-                'message' => 'Your upgrade request has been received and is in queue for review.',
-            ],
-            UpgradeRequestStatus::UnderReview->value => [
-                'title' => 'Your Request Is Under Review',
-                'message' => "An administrator is checking your payment now. We'll notify you once a decision is made.",
-            ],
-            UpgradeRequestStatus::PartiallyPaid->value => [
-                'title' => 'Partial Payment Received',
-                'message' => 'Part of your payment was confirmed. Upload another receipt to complete your upgrade.',
-            ],
-            UpgradeRequestStatus::Approved->value => [
-                'title' => 'Upgrade Request Approved',
-                'message' => 'Your tier upgrade has been approved. Your new membership level is now active.',
-            ],
-            UpgradeRequestStatus::Rejected->value => [
-                'title' => 'Upgrade Request Update',
-                'message' => $adminNotes
-                    ? "Your upgrade request was not approved. Admin note: {$adminNotes}"
-                    : 'Your upgrade request could not be approved at this time. Please contact support.',
-            ],
-            default => null,
-        };
+        $content = MemberNotificationCopy::deposit($outcome, $deposit);
+
+        if ($content === null) {
+            return;
+        }
+
+        $this->create(
+            $member,
+            $content['type'],
+            $content['title'],
+            $content['message'],
+            $content['icon'] ?? null,
+        );
+
+        $this->mail->sendToMember($member, new DepositStatusMail($member, $deposit, $outcome));
+
+        if ($outcome === 'under_review') {
+            $this->mail->sendToSupport(new AdminQueueAlertMail(
+                'deposit_submitted',
+                $member,
+                deposit: $deposit,
+            ));
+        }
     }
 }

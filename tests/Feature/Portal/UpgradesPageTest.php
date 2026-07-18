@@ -49,7 +49,7 @@ class UpgradesPageTest extends TestCase
 
         $request = UpgradeRequest::query()->where('member_id', $member->id)->first();
         $this->assertNotNull($request);
-        $this->assertSame(UpgradeRequestStatus::AwaitingPayment, $request->status);
+        $this->assertSame(UpgradeRequestStatus::UnderReview, $request->status);
 
         $this->actingAs($user)
             ->delete("/upgrades/{$request->id}")

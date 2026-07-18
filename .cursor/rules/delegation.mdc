@@ -16,4 +16,4 @@ When a task is purely mechanical and repetitive — boilerplate test files, fixi
 **Coordination:**
 
 - Run one agent at a time; never have both editing simultaneously
-- Update `PROGRESS_CHECKLIST.md` yourself after Copilot CLI's output is reviewed and accepted
+- Update `docs/PROGRESS_CHECKLIST.md` yourself after Copilot CLI's output is reviewed and accepted

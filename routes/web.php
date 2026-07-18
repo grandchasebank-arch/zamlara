@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\DepositProofController;
 use App\Http\Controllers\Admin\UserImpersonationController;
 use App\Http\Controllers\Portal\DashboardController;
+use App\Http\Controllers\Portal\DepositController;
 use App\Http\Controllers\Portal\NotificationController;
 use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Controllers\Portal\ReceiptController;
@@ -23,12 +25,21 @@ Route::get('/', function () {
 Route::middleware('auth:admin')->group(function () {
     Route::get('admin/switch-user/{user}', [UserImpersonationController::class, 'switch'])
         ->name('admin.switch-user');
+    Route::get('admin/deposits/{deposit}/proof', [DepositProofController::class, 'show'])
+        ->name('admin.deposits.proof');
 });
 
 Route::middleware(['auth', 'portal.member'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('profile', [ProfileController::class, 'edit'])->name('portal.profile');
     Route::patch('profile', [ProfileController::class, 'update'])->name('portal.profile.update');
+    Route::get('deposits', [DepositController::class, 'index'])->name('portal.deposits');
+    Route::get('deposits/history', [DepositController::class, 'history'])->name('portal.deposits.history');
+    Route::get('deposits/new', [DepositController::class, 'create'])->name('portal.deposits.create');
+    Route::post('deposits/start', [DepositController::class, 'start'])->name('portal.deposits.start');
+    Route::get('deposits/payment', [DepositController::class, 'payment'])->name('portal.deposits.payment');
+    Route::post('deposits', [DepositController::class, 'store'])->name('portal.deposits.store');
+    Route::get('deposits/{deposit}', [DepositController::class, 'show'])->name('portal.deposits.show');
     Route::get('upgrades', [UpgradeController::class, 'index'])->name('portal.upgrades');
     Route::post('upgrades', [UpgradeController::class, 'store'])->name('portal.upgrades.store');
     Route::delete('upgrades/{upgradeRequest}', [UpgradeController::class, 'destroy'])->name('portal.upgrades.destroy');

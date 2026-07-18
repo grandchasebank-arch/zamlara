@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 class ApiTokenController extends Controller
 {
@@ -17,12 +18,16 @@ class ApiTokenController extends Controller
         $user = User::query()->where('email', $request->string('email'))->first();
 
         if (! $user || ! Hash::check($request->string('password'), $user->password)) {
+            RateLimiter::hit($request->throttleKey());
+
             return response()->json([
                 'success' => false,
                 'error' => 'Invalid credentials.',
                 'code' => 'UNAUTHENTICATED',
             ], 401);
         }
+
+        RateLimiter::clear($request->throttleKey());
 
         $token = $user->createToken('api')->plainTextToken;
 

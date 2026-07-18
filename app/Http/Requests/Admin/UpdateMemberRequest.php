@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
 use App\Http\Requests\ApiFormRequest;
 use Illuminate\Validation\Rule;
@@ -21,7 +20,7 @@ class UpdateMemberRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'role' => ['sometimes', new Enum(MemberRole::class)],
+            // Staff access is controlled via the admins table (email bridge), not members.role.
             'status' => ['sometimes', new Enum(MemberStatus::class)],
             'tier' => ['sometimes', 'string', Rule::exists('tiers', 'name')],
         ];

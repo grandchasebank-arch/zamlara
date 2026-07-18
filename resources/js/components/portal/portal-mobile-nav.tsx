@@ -1,68 +1,178 @@
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { resolvePortalIcon } from '@/lib/portal-icons';
 import { isNavItemActive } from '@/lib/nav';
 import { cn } from '@/lib/utils';
-import { type SharedData } from '@/types';
+import { type PortalThemeNavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Bell, FileUp, LayoutGrid, User, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 
-interface MobileNavItem {
-    title: string;
-    url: string;
-    icon: LucideIcon;
-}
+const TONE_TILE: Record<string, string> = {
+    primary: 'from-primary/10 to-primary/5 border-primary/20 text-primary',
+    green: 'from-green-50 to-green-100/50 border-green-200 text-green-600 dark:from-green-950 dark:to-green-900/40 dark:border-green-800',
+    purple: 'from-purple-50 to-purple-100/50 border-purple-200 text-purple-600 dark:from-purple-950 dark:to-purple-900/40 dark:border-purple-800',
+    gray: 'from-muted to-muted/50 border-border text-muted-foreground',
+    red: 'from-red-50 to-red-100/50 border-red-200 text-red-600',
+    secondary: 'from-[color:var(--portal-secondary)]/10 to-[color:var(--portal-secondary)]/5 border-[color:var(--portal-secondary)]/30 text-[color:var(--portal-secondary)]',
+    accent: 'from-[color:var(--portal-accent)]/10 to-[color:var(--portal-accent)]/5 border-[color:var(--portal-accent)]/30 text-[color:var(--portal-accent)]',
+};
 
-function buildMobileNavItems(featureFlags: Record<string, boolean>, hasMember: boolean): MobileNavItem[] {
-    if (!hasMember) {
-        return [{ title: 'Home', url: '/dashboard', icon: LayoutGrid }];
-    }
+function NavLink({
+    item,
+    active,
+    compact = false,
+}: {
+    item: PortalThemeNavItem;
+    active: boolean;
+    compact?: boolean;
+}) {
+    const Icon = resolvePortalIcon(item.icon);
+    const href = item.url ?? item.href ?? '#';
+    const label = item.title ?? item.label ?? item.key;
 
-    const items: MobileNavItem[] = [
-        { title: 'Home', url: '/dashboard', icon: LayoutGrid },
-        { title: 'Upgrades', url: '/upgrades', icon: ArrowUpRight },
-    ];
-
-    if (featureFlags.receipt_upload) {
-        items.push({ title: 'Receipts', url: '/receipts', icon: FileUp });
-    }
-
-    items.push({ title: 'Profile', url: '/profile', icon: User }, { title: 'Alerts', url: '/notifications', icon: Bell });
-
-    return items;
+    return (
+        <Link
+            href={href}
+            className={cn(
+                'relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-[10px] font-medium',
+                active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+                !compact && 'flex-none',
+            )}
+        >
+            <span
+                className={cn(
+                    'flex size-10 items-center justify-center rounded-full',
+                    active ? 'bg-primary/10' : 'bg-transparent',
+                )}
+            >
+                <Icon className="size-5" />
+            </span>
+            <span className="truncate">{label}</span>
+        </Link>
+    );
 }
 
 export function PortalMobileNav() {
     const page = usePage<SharedData>();
-    const { featureFlags, member, unreadNotificationCount } = page.props;
-    const items = buildMobileNavItems(featureFlags ?? {}, member !== null);
+    const { portalTheme, unreadNotificationCount } = page.props;
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const variant = portalTheme?.mobile_nav?.variant ?? 'fab';
+    const items = portalTheme?.mobile_nav?.items ?? [];
+    const FabIcon = resolvePortalIcon(portalTheme?.mobile_nav?.fab_icon ?? 'grid');
+
+    const left = items.filter((item) => item.placement === 'bar-left');
+    const right = items.filter((item) => item.placement === 'bar-right');
+    const menuItems = items.filter((item) => item.placement === 'menu');
+
+    if (variant === 'flat') {
+        return (
+            <nav
+                aria-label="Mobile navigation"
+                className="bg-background fixed right-0 bottom-0 left-0 z-50 flex h-16 items-center justify-around border-t px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
+            >
+                {items.map((item) => {
+                    const href = item.url ?? item.href ?? '#';
+                    const active = isNavItemActive(page.url, href);
+                    const showUnread = href === '/notifications' && unreadNotificationCount > 0;
+
+                    return (
+                        <div key={item.key} className="relative flex flex-1">
+                            <NavLink item={item} active={active} compact />
+                            {showUnread && (
+                                <span className="bg-primary text-primary-foreground absolute top-0 right-1/4 flex size-4 items-center justify-center rounded-full text-[9px]">
+                                    {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                                </span>
+                            )}
+                        </div>
+                    );
+                })}
+            </nav>
+        );
+    }
 
     return (
-        <nav
-            aria-label="Mobile navigation"
-            className="bg-background fixed right-0 bottom-0 left-0 z-50 flex h-16 items-center justify-around border-t px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
-        >
-            {items.map((item) => {
-                const Icon = item.icon;
-                const isActive = isNavItemActive(page.url, item.url);
-                const showUnread = item.url === '/notifications' && unreadNotificationCount > 0;
+        <>
+            <nav
+                aria-label="Mobile navigation"
+                className="fixed right-0 bottom-0 left-0 z-50 md:hidden"
+            >
+                <div className="border-border bg-card mx-2 mb-1 rounded-t-3xl border-t shadow-lg">
+                    <div className="relative flex items-center justify-between px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+                        <div className="flex flex-1 items-center justify-around">
+                            {left.map((item) => (
+                                <NavLink
+                                    key={item.key}
+                                    item={item}
+                                    active={isNavItemActive(page.url, item.url ?? item.href ?? '#')}
+                                />
+                            ))}
+                        </div>
 
-                return (
-                    <Link
-                        key={item.url}
-                        href={item.url}
-                        className={cn(
-                            'relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-[10px] font-medium',
-                            isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
-                        )}
-                    >
-                        <Icon className={cn('size-5', isActive && 'text-primary')} />
-                        <span className="truncate">{item.title}</span>
-                        {showUnread && (
-                            <span className="bg-primary text-primary-foreground absolute top-0 right-1/4 flex size-4 items-center justify-center rounded-full text-[9px]">
-                                {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
-                            </span>
-                        )}
-                    </Link>
-                );
-            })}
-        </nav>
+                        <div className="relative mx-2 flex w-16 shrink-0 justify-center">
+                            <button
+                                type="button"
+                                aria-label="Open menu"
+                                onClick={() => setMenuOpen(true)}
+                                className="absolute top-0 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-card bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
+                            >
+                                <FabIcon className="size-8" />
+                            </button>
+                        </div>
+
+                        <div className="flex flex-1 items-center justify-around">
+                            {right.map((item) => {
+                                const href = item.url ?? item.href ?? '#';
+                                const showUnread = href === '/notifications' && unreadNotificationCount > 0;
+
+                                return (
+                                    <div key={item.key} className="relative">
+                                        <NavLink item={item} active={isNavItemActive(page.url, href)} />
+                                        {showUnread && (
+                                            <span className="bg-primary text-primary-foreground absolute top-0 right-0 flex size-4 items-center justify-center rounded-full text-[9px]">
+                                                {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                                            </span>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                <SheetContent side="bottom" className="rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
+                    <SheetHeader>
+                        <SheetTitle>Menu</SheetTitle>
+                    </SheetHeader>
+                    <div className="mt-4 grid grid-cols-3 gap-3">
+                        {menuItems.map((item) => {
+                            const Icon = resolvePortalIcon(item.icon);
+                            const href = item.url ?? item.href ?? '#';
+                            const label = item.title ?? item.label ?? item.key;
+                            const toneKey = item.tone ?? 'primary';
+                            const tone = TONE_TILE[toneKey] ?? TONE_TILE.primary;
+
+                            return (
+                                <Link
+                                    key={item.key}
+                                    href={href}
+                                    onClick={() => setMenuOpen(false)}
+                                    className={cn(
+                                        'flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border bg-gradient-to-br p-3 text-center',
+                                        tone,
+                                    )}
+                                >
+                                    <span className="bg-card flex size-10 items-center justify-center rounded-full shadow-sm">
+                                        <Icon className="size-5" />
+                                    </span>
+                                    <span className="text-foreground text-xs font-medium">{label}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </SheetContent>
+            </Sheet>
+        </>
     );
 }

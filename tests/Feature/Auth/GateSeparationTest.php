@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Enums\MemberRole;
+use App\Models\Admin;
 use App\Models\Member;
 use App\Models\User;
 use Database\Seeders\TierSeeder;
@@ -26,22 +27,25 @@ class GateSeparationTest extends TestCase
 
     public function test_filament_only_staff_can_access_filament_without_member_row(): void
     {
-        $staff = User::factory()->admin()->create();
-
-        $this->assertNull($staff->member);
+        $staff = Admin::factory()->create();
 
         $this->actingAs($staff, 'admin')
             ->get('/admin')
             ->assertSuccessful();
     }
 
-    public function test_filament_only_staff_receives_403_on_portal_admin_api(): void
+    public function test_portal_user_without_admin_row_receives_403_on_portal_admin_api(): void
     {
-        $staff = User::factory()->admin()->create();
+        $user = User::factory()->create();
 
-        $this->assertNull($staff->member);
+        Member::query()->create([
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'name' => $user->name,
+            'tier' => 'Explorer',
+        ]);
 
-        Sanctum::actingAs($staff);
+        Sanctum::actingAs($user);
 
         $this->getJson('/api/admin/members')
             ->assertForbidden()
@@ -51,19 +55,25 @@ class GateSeparationTest extends TestCase
             ]);
     }
 
-    public function test_staff_with_admin_member_can_access_filament_and_portal_admin_api(): void
+    public function test_staff_with_matching_admin_email_can_access_filament_and_portal_admin_api(): void
     {
-        $user = User::factory()->admin()->create();
+        $user = User::factory()->create();
+        Admin::factory()->create([
+            'email' => $user->email,
+            'name' => $user->name,
+        ]);
 
         Member::query()->create([
             'user_id' => $user->id,
             'email' => $user->email,
             'name' => $user->name,
             'tier' => 'Explorer',
-            'role' => MemberRole::Admin,
+            'role' => MemberRole::Member,
         ]);
 
-        $this->actingAs($user, 'admin')
+        $admin = Admin::query()->where('email', $user->email)->firstOrFail();
+
+        $this->actingAs($admin, 'admin')
             ->get('/admin')
             ->assertSuccessful();
 
@@ -76,7 +86,7 @@ class GateSeparationTest extends TestCase
 
     public function test_non_admin_user_cannot_access_filament(): void
     {
-        $user = User::factory()->create(['is_admin' => false]);
+        $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get('/admin');
 
@@ -86,9 +96,9 @@ class GateSeparationTest extends TestCase
         );
     }
 
-    public function test_member_role_member_receives_403_on_portal_admin_api(): void
+    public function test_member_without_staff_row_receives_403_on_portal_admin_api(): void
     {
-        $user = User::factory()->create(['is_admin' => false]);
+        $user = User::factory()->create();
 
         Member::query()->create([
             'user_id' => $user->id,

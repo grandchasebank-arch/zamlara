@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Portal;
 
+use App\Enums\UpgradeRequestStatus;
 use App\Models\AppNotification;
 use App\Models\Member;
 use App\Models\UpgradeRequest;
@@ -60,6 +61,12 @@ class DashboardPageTest extends TestCase
                 ->where('unreadNotificationCount', 1)
                 ->has('featureFlags')
                 ->has('upgradeRequests')
+                ->has('portalTheme.colors.primary')
+                ->has('portalTheme.layout.max_width')
+                ->has('portalTheme.mobile_nav.items')
+                ->has('portalTheme.dashboard.stats')
+                ->has('portalTheme.dashboard.quick_actions')
+                ->where('portalTheme.mobile_nav.variant', 'fab')
             );
     }
 
@@ -77,9 +84,9 @@ class DashboardPageTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => 'AWAITING_PAYMENT',
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $this->actingAs($user)

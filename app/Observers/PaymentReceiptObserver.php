@@ -49,6 +49,7 @@ class PaymentReceiptObserver
             $paymentReceipt->member,
             $paymentReceipt->status,
             $paymentReceipt->admin_note,
+            $paymentReceipt,
         );
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\AppNotification;
 use App\Services\FeatureFlagService;
+use App\Support\PortalTheme;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -43,6 +44,10 @@ class HandleInertiaRequests extends Middleware
         $member = $request->user()?->member;
         $member?->loadMissing('badge');
 
+        $featureFlags = $member !== null
+            ? app(FeatureFlagService::class)->resolvedForMember($member)
+            : [];
+
         return array_merge(parent::share($request), [
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
@@ -50,9 +55,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'member' => $member?->toApiArray(),
-            'featureFlags' => $member !== null
-                ? app(FeatureFlagService::class)->resolvedForMember($member)
-                : [],
+            'featureFlags' => $featureFlags,
+            'portalTheme' => PortalTheme::toInertiaArray($member, $featureFlags),
             'unreadNotificationCount' => $member !== null
                 ? AppNotification::query()
                     ->where('member_id', $member->id)

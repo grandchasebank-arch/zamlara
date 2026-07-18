@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavGroup, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Bell, FileUp, LayoutGrid, User } from 'lucide-react';
+import { ArrowUpRight, Bell, FileUp, LayoutGrid, Settings, User, Wallet } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [];
@@ -15,12 +15,16 @@ function buildNavGroups(featureFlags: Record<string, boolean>, hasMember: boolea
         return [
             {
                 title: 'Main Menu',
-                items: [{ title: 'Dashboard', url: '/dashboard', icon: LayoutGrid }],
+                items: [
+                    { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
+                    { title: 'Account settings', url: '/settings/profile', icon: Settings },
+                ],
             },
         ];
     }
 
     const membershipItems: NavItem[] = [
+        { title: 'Deposits', url: '/deposits', icon: Wallet },
         { title: 'Upgrades', url: '/upgrades', icon: ArrowUpRight },
     ];
 
@@ -42,6 +46,7 @@ function buildNavGroups(featureFlags: Record<string, boolean>, hasMember: boolea
             items: [
                 { title: 'Profile', url: '/profile', icon: User },
                 { title: 'Notifications', url: '/notifications', icon: Bell },
+                { title: 'Account settings', url: '/settings/profile', icon: Settings },
             ],
         },
     ];

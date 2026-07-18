@@ -13,20 +13,20 @@ interface PortalTableCardProps {
 
 export function PortalTableCard({ title, description, children, emptyMessage, isEmpty = false, className }: PortalTableCardProps) {
     return (
-        <Card className={cn('overflow-hidden border shadow-sm', className)}>
+        <Card className={cn('min-w-0 max-w-full overflow-hidden border shadow-sm', className)}>
             <CardHeader className="bg-muted/30 border-b pb-4">
                 <CardTitle className="text-base">{title}</CardTitle>
                 {description && <CardDescription>{description}</CardDescription>}
             </CardHeader>
-            <CardContent className="p-0">{isEmpty ? <p className="text-muted-foreground p-6 text-sm">{emptyMessage}</p> : children}</CardContent>
+            <CardContent className="min-w-0 p-0">{isEmpty ? <p className="text-muted-foreground p-6 text-sm">{emptyMessage}</p> : children}</CardContent>
         </Card>
     );
 }
 
 export function PortalTable({ className, children }: { className?: string; children: React.ReactNode }) {
     return (
-        <div className={cn('overflow-x-auto', className)}>
-            <Table>{children}</Table>
+        <div className={cn('min-w-0 max-w-full overflow-x-auto overscroll-x-contain', className)}>
+            <Table className="min-w-max">{children}</Table>
         </div>
     );
 }
@@ -34,7 +34,7 @@ export function PortalTable({ className, children }: { className?: string; child
 export function PortalTableHead({ className, ...props }: React.ComponentProps<typeof TableHead>) {
     return (
         <TableHead
-            className={cn('bg-muted/40 text-muted-foreground px-4 py-3 text-xs font-medium tracking-wider whitespace-nowrap uppercase', className)}
+            className={cn('bg-muted/40 text-muted-foreground px-3 py-3 text-xs font-medium tracking-wider whitespace-nowrap uppercase sm:px-4', className)}
             {...props}
         />
     );
@@ -49,7 +49,7 @@ export function PortalTableRow({ className, ...props }: React.ComponentProps<typ
 }
 
 export function PortalTableCell({ className, ...props }: React.ComponentProps<typeof TableCell>) {
-    return <TableCell className={cn('px-4 py-3 align-middle whitespace-nowrap', className)} {...props} />;
+    return <TableCell className={cn('max-w-[10rem] px-3 py-3 align-middle sm:max-w-none sm:px-4', className)} {...props} />;
 }
 
 export { TableBody };

@@ -17,6 +17,7 @@ class FeatureFlagService
         'receipt_upload',
         'split_payment',
         'payment_instructions',
+        'concurrent_deposits',
         'achievements_tab',
         'network_teaser',
         'rewards_teaser',

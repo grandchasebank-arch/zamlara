@@ -7,6 +7,7 @@ use App\Enums\PaymentReceiptStatus;
 use App\Enums\UpgradeRequestStatus;
 use App\Filament\Resources\UpgradeRequests\Pages\EditUpgradeRequest;
 use App\Filament\Resources\UpgradeRequests\RelationManagers\PaymentReceiptsRelationManager;
+use App\Models\Admin;
 use App\Models\Member;
 use App\Models\PaymentReceipt;
 use App\Models\UpgradeRequest;
@@ -32,9 +33,10 @@ class PaymentReceiptReviewTest extends TestCase
 
     public function test_admin_can_accept_pending_receipt_in_filament(): void
     {
-        [$admin, $member, $receipt] = $this->pendingReceiptFixture();
+        [$adminUser, $staff, $receipt] = $this->pendingReceiptFixture();
 
-        $this->actingAs($admin);
+        $this->actingAs($staff, 'admin');
+        $this->actingAs($adminUser);
 
         Livewire::test(PaymentReceiptsRelationManager::class, [
             'ownerRecord' => $receipt->upgradeRequest,
@@ -51,9 +53,10 @@ class PaymentReceiptReviewTest extends TestCase
 
     public function test_admin_can_reject_pending_receipt_in_filament(): void
     {
-        [$admin, $member, $receipt] = $this->pendingReceiptFixture();
+        [$adminUser, $staff, $receipt] = $this->pendingReceiptFixture();
 
-        $this->actingAs($admin);
+        $this->actingAs($staff, 'admin');
+        $this->actingAs($adminUser);
 
         Livewire::test(PaymentReceiptsRelationManager::class, [
             'ownerRecord' => $receipt->upgradeRequest,
@@ -69,15 +72,19 @@ class PaymentReceiptReviewTest extends TestCase
     }
 
     /**
-     * @return array{0: User, 1: Member, 2: PaymentReceipt}
+     * @return array{0: User, 1: Admin, 2: PaymentReceipt}
      */
     private function pendingReceiptFixture(): array
     {
-        $admin = User::factory()->admin()->create();
-        $adminMember = Member::query()->create([
-            'user_id' => $admin->id,
-            'email' => $admin->email,
-            'name' => $admin->name,
+        $adminUser = User::factory()->create();
+        $staff = Admin::factory()->create([
+            'email' => $adminUser->email,
+            'name' => $adminUser->name,
+        ]);
+        Member::query()->create([
+            'user_id' => $adminUser->id,
+            'email' => $adminUser->email,
+            'name' => $adminUser->name,
             'tier' => 'Explorer',
             'role' => MemberRole::Admin,
         ]);
@@ -92,9 +99,9 @@ class PaymentReceiptReviewTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $receipt = PaymentReceipt::query()->create([
@@ -107,6 +114,6 @@ class PaymentReceiptReviewTest extends TestCase
             'submitted_at' => now(),
         ]);
 
-        return [$admin, $adminMember, $receipt];
+        return [$adminUser, $staff, $receipt];
     }
 }

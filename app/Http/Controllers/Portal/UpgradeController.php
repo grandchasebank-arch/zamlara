@@ -23,6 +23,7 @@ class UpgradeController extends Controller
     public function index(Request $request): Response
     {
         $member = $request->member();
+        $member->refresh();
         $currentRank = Tier::query()->where('name', $member->tier)->value('rank') ?? 0;
 
         $availableTiers = Tier::query()
@@ -47,6 +48,7 @@ class UpgradeController extends Controller
             'upgradeRequests' => $upgradeRequests,
             'availableTiers' => $availableTiers,
             'upgradeEnabled' => Settings::current()->upgrade_enabled,
+            'walletBalance' => $member->balanceFloatNum,
         ]);
     }
 

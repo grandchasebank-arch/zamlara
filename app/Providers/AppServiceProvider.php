@@ -2,13 +2,17 @@
 
 namespace App\Providers;
 
+use App\Models\Deposit;
 use App\Models\Member;
 use App\Models\PaymentReceipt;
+use App\Models\Settings;
 use App\Models\UpgradeRequest;
+use App\Observers\DepositObserver;
 use App\Observers\PaymentReceiptObserver;
 use App\Observers\UpgradeRequestObserver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -31,8 +35,11 @@ class AppServiceProvider extends ServiceProvider
             return $this->user()?->member;
         });
 
+        Deposit::observe(DepositObserver::class);
         PaymentReceipt::observe(PaymentReceiptObserver::class);
         UpgradeRequest::observe(UpgradeRequestObserver::class);
+
+        $this->configureMailFromSettings();
 
         if (Config::get('database.default') === 'sqlite') {
             $database = Config::get('database.connections.sqlite.database');
@@ -40,6 +47,27 @@ class AppServiceProvider extends ServiceProvider
             if (is_string($database) && $database !== ':memory:' && ! file_exists($database)) {
                 touch($database);
             }
+        }
+    }
+
+    private function configureMailFromSettings(): void
+    {
+        try {
+            if (! Schema::hasTable('settings')) {
+                return;
+            }
+
+            $settings = Settings::current();
+
+            if (filled($settings->mail_from_email)) {
+                Config::set('mail.from.address', $settings->mail_from_email);
+            }
+
+            if (filled($settings->mail_from_name)) {
+                Config::set('mail.from.name', $settings->mail_from_name);
+            }
+        } catch (\Throwable) {
+            // Database may be unavailable during early boot or migrations.
         }
     }
 }

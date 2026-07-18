@@ -61,6 +61,10 @@ class UpgradeRequestController extends Controller
             $upgradeRequest->status === UpgradeRequestStatus::Approved
             && $oldStatus !== UpgradeRequestStatus::Approved
         ) {
+            if (! $this->upgradeRequests->canApprove($upgradeRequest)) {
+                return ApiResponse::error('Insufficient wallet balance to approve.', 'BAD_REQUEST', 400);
+            }
+
             $this->upgradeRequests->applyApprovedUpgrade($upgradeRequest, $reviewer);
         }
 

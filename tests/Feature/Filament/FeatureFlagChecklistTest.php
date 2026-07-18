@@ -4,6 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Filament\Resources\FeatureFlags\Pages\EditFeatureFlag;
 use App\Filament\Resources\FeatureFlags\RelationManagers\MemberOverridesRelationManager;
+use App\Models\Admin;
 use App\Models\FeatureFlag;
 use App\Models\Member;
 use App\Models\MemberFeatureOverride;
@@ -61,11 +62,15 @@ class FeatureFlagChecklistTest extends TestCase
 
     public function test_filament_can_create_member_override_via_relation_manager(): void
     {
-        $admin = User::factory()->admin()->create();
+        $adminUser = User::factory()->create();
+        $staff = Admin::factory()->create([
+            'email' => $adminUser->email,
+            'name' => $adminUser->name,
+        ]);
         $adminMember = Member::query()->create([
-            'user_id' => $admin->id,
-            'email' => $admin->email,
-            'name' => $admin->name,
+            'user_id' => $adminUser->id,
+            'email' => $adminUser->email,
+            'name' => $adminUser->name,
             'tier' => 'Explorer',
         ]);
 
@@ -77,7 +82,8 @@ class FeatureFlagChecklistTest extends TestCase
 
         $flag = FeatureFlag::query()->where('key', 'receipt_upload')->firstOrFail();
 
-        $this->actingAs($admin);
+        $this->actingAs($staff, 'admin');
+        $this->actingAs($adminUser);
 
         Livewire::test(MemberOverridesRelationManager::class, [
             'ownerRecord' => $flag,

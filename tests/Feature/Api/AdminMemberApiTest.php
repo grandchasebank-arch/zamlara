@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
+use App\Models\Admin;
 use App\Models\Member;
 use App\Models\User;
 use Database\Seeders\TierSeeder;
@@ -37,6 +38,7 @@ class AdminMemberApiTest extends TestCase
         $this->seed(TierSeeder::class);
 
         $adminUser = User::factory()->create();
+        Admin::factory()->create(['email' => $adminUser->email, 'name' => $adminUser->name]);
         Member::query()->create([
             'user_id' => $adminUser->id,
             'email' => $adminUser->email,
@@ -72,11 +74,12 @@ class AdminMemberApiTest extends TestCase
             ->assertJsonPath('data.0.email', 'alice@example.com');
     }
 
-    public function test_admin_can_promote_role_and_change_status_and_tier(): void
+    public function test_admin_can_change_status_and_tier_but_not_role_via_api(): void
     {
         $this->seed(TierSeeder::class);
 
         $adminUser = User::factory()->create();
+        Admin::factory()->create(['email' => $adminUser->email, 'name' => $adminUser->name]);
         Member::query()->create([
             'user_id' => $adminUser->id,
             'email' => $adminUser->email,
@@ -104,7 +107,7 @@ class AdminMemberApiTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'data' => [
-                    'role' => MemberRole::Admin->value,
+                    'role' => MemberRole::Member->value,
                     'status' => MemberStatus::Active->value,
                     'tier' => 'Pioneer',
                     'display_level' => 'Level 2 Pioneer',
@@ -113,7 +116,7 @@ class AdminMemberApiTest extends TestCase
 
         $this->assertDatabaseHas('members', [
             'id' => $target->id,
-            'role' => MemberRole::Admin->value,
+            'role' => MemberRole::Member->value,
             'status' => MemberStatus::Active->value,
             'tier' => 'Pioneer',
             'display_level' => 'Level 2 Pioneer',

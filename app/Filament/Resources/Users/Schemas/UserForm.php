@@ -2,9 +2,8 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -14,7 +13,7 @@ class UserForm
     {
         return $schema
             ->components([
-                Section::make('Account')
+                Section::make('Staff account')
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')
@@ -32,10 +31,21 @@ class UserForm
                             ->dehydrated(fn (?string $state): bool => filled($state))
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxLength(255),
-                        DateTimePicker::make('email_verified_at'),
-                        Toggle::make('is_admin')
-                            ->label('Administrator access')
-                            ->helperText('Allows login to the Filament admin panel at /admin'),
+                        Select::make('type')
+                            ->options([
+                                'Super Admin' => 'Super Admin',
+                                'Admin' => 'Admin',
+                            ])
+                            ->required()
+                            ->default('Admin'),
+                        Select::make('status')
+                            ->options([
+                                'active' => 'Active',
+                                'inactive' => 'Inactive',
+                            ])
+                            ->required()
+                            ->default('active')
+                            ->helperText('Inactive staff cannot log into the admin panel'),
                     ]),
             ]);
     }

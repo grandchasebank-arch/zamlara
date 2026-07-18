@@ -20,7 +20,7 @@ class UpgradeRequestFactory extends Factory
     {
         $fromTier = fake()->randomElement(['Explorer', 'Pioneer']);
         $toTier = $fromTier === 'Explorer' ? 'Pioneer' : 'Vanguard';
-        $totalAmount = Tier::query()->where('name', $toTier)->value('price') ?? 4000;
+        $tierPrice = (float) (Tier::query()->where('name', $toTier)->value('price') ?? 4000);
 
         return [
             'member_id' => Member::factory(),
@@ -28,41 +28,11 @@ class UpgradeRequestFactory extends Factory
             'from_tier' => $fromTier,
             'to_tier' => $toTier,
             'status' => fake()->randomElement(UpgradeRequestStatus::cases()),
-            'payment_reference' => fake()->optional(0.4)->bothify('PAY-####-????'),
-            'payment_verified' => false,
+            'funded_amount' => fake()->randomFloat(2, 0, $tierPrice),
+            'fully_funded' => false,
             'admin_notes' => null,
             'reviewed_at' => null,
-            'total_amount' => $totalAmount,
-            'amount_paid' => 0,
         ];
-    }
-
-    public function awaitingPayment(): static
-    {
-        return $this->state(fn (): array => [
-            'status' => UpgradeRequestStatus::AwaitingPayment,
-            'amount_paid' => 0,
-        ]);
-    }
-
-    public function paymentSubmitted(): static
-    {
-        return $this->state(fn (): array => [
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'amount_paid' => 0,
-        ]);
-    }
-
-    public function partiallyPaid(): static
-    {
-        return $this->state(function (array $attributes): array {
-            $total = (float) ($attributes['total_amount'] ?? 4000);
-
-            return [
-                'status' => UpgradeRequestStatus::PartiallyPaid,
-                'amount_paid' => fake()->randomFloat(2, $total * 0.2, $total * 0.8),
-            ];
-        });
     }
 
     public function underReview(): static
@@ -72,15 +42,30 @@ class UpgradeRequestFactory extends Factory
         ]);
     }
 
+    public function fullyFunded(): static
+    {
+        return $this->state(function (array $attributes): array {
+            $toTier = $attributes['to_tier'] ?? 'Pioneer';
+            $tierPrice = (float) (Tier::query()->where('name', $toTier)->value('price') ?? 4000);
+
+            return [
+                'status' => UpgradeRequestStatus::UnderReview,
+                'funded_amount' => $tierPrice,
+                'fully_funded' => true,
+            ];
+        });
+    }
+
     public function approved(): static
     {
         return $this->state(function (array $attributes): array {
-            $total = (float) ($attributes['total_amount'] ?? 4000);
+            $toTier = $attributes['to_tier'] ?? 'Pioneer';
+            $tierPrice = (float) (Tier::query()->where('name', $toTier)->value('price') ?? 4000);
 
             return [
                 'status' => UpgradeRequestStatus::Approved,
-                'amount_paid' => $total,
-                'payment_verified' => true,
+                'funded_amount' => $tierPrice,
+                'fully_funded' => true,
                 'reviewed_at' => fake()->dateTimeBetween('-30 days', 'now'),
             ];
         });

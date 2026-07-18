@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Enums\MemberRole;
+use App\Models\Admin;
 use App\Models\Badge;
 use App\Models\Member;
 use App\Models\User;
@@ -50,6 +51,7 @@ class AdminMemberBadgeApiTest extends TestCase
         $badgeId = Badge::query()->value('id');
 
         $adminUser = User::factory()->create();
+        Admin::factory()->create(['email' => $adminUser->email, 'name' => $adminUser->name]);
         Member::query()->create([
             'user_id' => $adminUser->id,
             'email' => $adminUser->email,
@@ -102,6 +104,7 @@ class AdminMemberBadgeApiTest extends TestCase
         $this->seed(TierSeeder::class);
 
         $adminUser = User::factory()->create();
+        Admin::factory()->create(['email' => $adminUser->email, 'name' => $adminUser->name]);
         Member::query()->create([
             'user_id' => $adminUser->id,
             'email' => $adminUser->email,

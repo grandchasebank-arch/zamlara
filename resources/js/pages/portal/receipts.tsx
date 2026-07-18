@@ -105,7 +105,7 @@ export default function Receipts({
     });
 
     return (
-        <PortalLayout breadcrumbs={breadcrumbs} title="Receipts" description="Upload payment proof for your upgrade requests" maxWidth="4xl">
+        <PortalLayout breadcrumbs={breadcrumbs} title="Receipts" description="Upload payment proof for your upgrade requests" page="receipts">
             <Head title="Receipts" />
 
             {flash.success && (

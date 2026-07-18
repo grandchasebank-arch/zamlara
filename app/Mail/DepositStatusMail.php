@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\Deposit;
+use App\Models\Member;
+use App\Support\MemberNotificationCopy;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class DepositStatusMail extends Mailable implements ShouldQueue
+{
+    use Queueable, SerializesModels;
+
+    public function __construct(
+        public Member $member,
+        public Deposit $deposit,
+        public string $outcome,
+    ) {}
+
+    public function envelope(): Envelope
+    {
+        $copy = MemberNotificationCopy::deposit($this->outcome, $this->deposit);
+
+        return new Envelope(
+            subject: $copy['title'] ?? 'Deposit Update',
+        );
+    }
+
+    public function content(): Content
+    {
+        $copy = MemberNotificationCopy::deposit($this->outcome, $this->deposit);
+
+        return new Content(
+            markdown: 'emails.deposit-status',
+            with: [
+                'recipientName' => $this->member->name,
+                'title' => $copy['title'] ?? 'Deposit Update',
+                'message' => $copy['message'] ?? '',
+                'amount' => number_format((float) $this->deposit->amount, 2),
+                'method' => $this->deposit->method->value,
+                'reference' => $this->deposit->reference,
+                'outcome' => $this->outcome,
+                'actionUrl' => url('/deposits/history'),
+            ],
+        );
+    }
+
+    /**
+     * @return array<int, Attachment>
+     */
+    public function attachments(): array
+    {
+        return [];
+    }
+}

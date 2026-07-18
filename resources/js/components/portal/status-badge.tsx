@@ -7,18 +7,23 @@ const toneClasses = {
     neutral: 'bg-muted text-muted-foreground',
 } as const;
 
+const shortLabels: Record<string, string> = {
+    under_review: 'In review',
+    partially_funded: 'Partial',
+};
+
 function toneForStatus(status: string): keyof typeof toneClasses {
     const normalized = status.toLowerCase();
 
-    if (['active', 'approved', 'accepted'].some((key) => normalized.includes(key))) {
+    if (['active', 'approved', 'accepted', 'confirmed'].some((key) => normalized.includes(key))) {
         return 'success';
     }
 
-    if (['pending', 'review', 'awaiting', 'submitted', 'partially'].some((key) => normalized.includes(key))) {
+    if (['pending', 'review', 'awaiting', 'submitted', 'partially', 'dormant'].some((key) => normalized.includes(key))) {
         return 'warning';
     }
 
-    if (['rejected', 'inactive', 'cancelled'].some((key) => normalized.includes(key))) {
+    if (['rejected', 'inactive', 'cancelled', 'blocked'].some((key) => normalized.includes(key))) {
         return 'danger';
     }
 
@@ -26,8 +31,13 @@ function toneForStatus(status: string): keyof typeof toneClasses {
 }
 
 export function formatPortalStatus(status: string): string {
-    return status
-        .toLowerCase()
+    const key = status.toLowerCase();
+
+    if (shortLabels[key]) {
+        return shortLabels[key];
+    }
+
+    return key
         .split('_')
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
         .join(' ');
@@ -40,7 +50,14 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
     return (
-        <span className={cn('inline-flex rounded-full px-2 py-0.5 text-xs font-semibold', toneClasses[toneForStatus(status)], className)}>
+        <span
+            className={cn(
+                'inline-flex max-w-full min-w-0 items-center truncate rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
+                toneClasses[toneForStatus(status)],
+                className,
+            )}
+            title={formatPortalStatus(status)}
+        >
             {formatPortalStatus(status)}
         </span>
     );

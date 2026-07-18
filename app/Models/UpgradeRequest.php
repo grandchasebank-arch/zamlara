@@ -19,22 +19,19 @@ class UpgradeRequest extends Model
         'from_tier',
         'to_tier',
         'status',
-        'payment_reference',
-        'payment_verified',
+        'funded_amount',
+        'fully_funded',
         'admin_notes',
         'reviewed_at',
-        'total_amount',
-        'amount_paid',
     ];
 
     protected function casts(): array
     {
         return [
             'status' => UpgradeRequestStatus::class,
-            'payment_verified' => 'boolean',
+            'funded_amount' => 'decimal:2',
+            'fully_funded' => 'boolean',
             'reviewed_at' => 'datetime',
-            'total_amount' => 'decimal:2',
-            'amount_paid' => 'decimal:2',
         ];
     }
 
@@ -63,24 +60,41 @@ class UpgradeRequest extends Model
         return $this->hasMany(PaymentReceipt::class);
     }
 
+    public function tierPrice(): float
+    {
+        if ($this->relationLoaded('toTier') && $this->toTier !== null) {
+            return (float) $this->toTier->price;
+        }
+
+        return (float) Tier::query()->where('name', $this->to_tier)->value('price');
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function toApiArray(): array
     {
+        $tierPrice = $this->tierPrice();
+        $walletBalance = $this->relationLoaded('member') && $this->member !== null
+            ? $this->member->balanceFloatNum
+            : null;
+        $shortfall = $walletBalance !== null
+            ? max(0, $tierPrice - $walletBalance)
+            : max(0, $tierPrice - (float) $this->funded_amount);
+
         return [
             'id' => $this->id,
             'member_id' => $this->member_id,
             'from_tier' => $this->from_tier,
             'to_tier' => $this->to_tier,
             'status' => $this->status->value,
-            'payment_reference' => $this->payment_reference,
-            'payment_verified' => $this->payment_verified,
+            'funded_amount' => $this->funded_amount,
+            'fully_funded' => $this->fully_funded,
+            'tier_price' => $tierPrice,
+            'shortfall' => $shortfall,
             'admin_notes' => $this->admin_notes,
             'reviewed_at' => $this->reviewed_at?->toIso8601String(),
             'reviewed_by' => $this->reviewed_by,
-            'total_amount' => $this->total_amount,
-            'amount_paid' => $this->amount_paid,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

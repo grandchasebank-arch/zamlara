@@ -30,11 +30,10 @@ class UpgradeRequestController extends Controller
     {
         try {
             $member = $request->member();
-            $fromTier = $request->string('from_tier')->toString() ?: $member->tier;
 
             $upgradeRequest = $this->upgradeRequests->submit(
                 $member,
-                $fromTier,
+                $member->tier,
                 $request->string('to_tier')->toString(),
             );
         } catch (ApiDomainException $exception) {

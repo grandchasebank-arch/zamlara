@@ -25,17 +25,27 @@ class UpgradeRequestServiceTest extends TestCase
         parent::setUp();
 
         $this->seed([TierSeeder::class, SettingsSeeder::class]);
-        $this->service = new UpgradeRequestService;
+        $this->service = app(UpgradeRequestService::class);
     }
 
-    public function test_submit_creates_awaiting_payment_request(): void
+    public function test_submit_creates_under_review_request_with_wallet_snapshot(): void
     {
-        $member = $this->createMember();
+        $member = $this->createMember(['wallet_balance' => 1500]);
 
         $request = $this->service->submit($member, 'Explorer', 'Pioneer');
 
-        $this->assertSame(UpgradeRequestStatus::AwaitingPayment, $request->status);
-        $this->assertSame('4000.00', $request->total_amount);
+        $this->assertSame(UpgradeRequestStatus::UnderReview, $request->status);
+        $this->assertSame('1500.00', $request->funded_amount);
+        $this->assertFalse($request->fully_funded);
+    }
+
+    public function test_submit_marks_fully_funded_when_wallet_covers_tier_price(): void
+    {
+        $member = $this->createMember(['wallet_balance' => 5000]);
+
+        $request = $this->service->submit($member, 'Explorer', 'Pioneer');
+
+        $this->assertTrue($request->fully_funded);
     }
 
     public function test_submit_rejects_when_upgrades_disabled(): void
@@ -76,7 +86,7 @@ class UpgradeRequestServiceTest extends TestCase
         }
     }
 
-    public function test_cancel_only_allows_early_stage_statuses(): void
+    public function test_cancel_only_allows_in_flight_statuses(): void
     {
         $member = $this->createMember();
 
@@ -84,9 +94,9 @@ class UpgradeRequestServiceTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::Approved,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $this->expectException(ApiDomainException::class);
@@ -94,15 +104,27 @@ class UpgradeRequestServiceTest extends TestCase
         $this->service->cancel($member, $request);
     }
 
-    private function createMember(): Member
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function createMember(array $overrides = []): Member
     {
         $user = User::factory()->create();
+        $initialBalance = (float) ($overrides['wallet_balance'] ?? 0);
+        unset($overrides['wallet_balance']);
 
-        return Member::query()->create([
+        $member = Member::query()->create(array_merge([
             'user_id' => $user->id,
             'email' => $user->email,
             'name' => $user->name,
             'tier' => 'Explorer',
-        ]);
+        ], $overrides));
+
+        if ($initialBalance > 0) {
+            $member->depositFloat($initialBalance);
+            $member->refresh();
+        }
+
+        return $member;
     }
 }

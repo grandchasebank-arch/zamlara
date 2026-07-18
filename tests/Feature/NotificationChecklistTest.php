@@ -2,15 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DepositMethod;
 use App\Enums\PaymentReceiptStatus;
 use App\Enums\UpgradeRequestStatus;
 use App\Filament\Resources\AppNotifications\Pages\CreateAppNotification;
 use App\Filament\Resources\Members\Pages\ListMembers;
+use App\Models\Admin;
 use App\Models\AppNotification;
+use App\Models\Deposit;
 use App\Models\Member;
 use App\Models\PaymentReceipt;
 use App\Models\UpgradeRequest;
 use App\Models\User;
+use App\States\Deposit\UnderReview;
 use Database\Seeders\TierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -30,7 +34,7 @@ class NotificationChecklistTest extends TestCase
         $this->seed(TierSeeder::class);
     }
 
-    public function test_awaiting_payment_status_creates_upgrade_notification(): void
+    public function test_under_review_status_creates_upgrade_notification(): void
     {
         $member = $this->createMember();
 
@@ -38,38 +42,36 @@ class NotificationChecklistTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::AwaitingPayment,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $this->assertDatabaseHas('app_notifications', [
             'member_id' => $member->id,
             'type' => 'upgrade',
-            'title' => 'Awaiting Payment',
+            'title' => 'Upgrade Request Under Review',
         ]);
     }
 
-    public function test_partially_paid_status_creates_upgrade_notification(): void
+    public function test_requested_status_creates_upgrade_notification(): void
     {
         $member = $this->createMember();
         AppNotification::query()->where('member_id', $member->id)->delete();
 
-        $request = UpgradeRequest::query()->create([
+        UpgradeRequest::query()->create([
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::Requested,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
-
-        $request->update(['status' => UpgradeRequestStatus::PartiallyPaid]);
 
         $this->assertDatabaseHas('app_notifications', [
             'member_id' => $member->id,
             'type' => 'upgrade',
-            'title' => 'Partial Payment Received',
+            'title' => 'Upgrade Request Received',
         ]);
     }
 
@@ -83,8 +85,8 @@ class NotificationChecklistTest extends TestCase
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
             'status' => UpgradeRequestStatus::UnderReview,
-            'total_amount' => 4000,
-            'amount_paid' => 4000,
+            'funded_amount' => 4000,
+            'fully_funded' => true,
         ]);
 
         $request->update(['status' => UpgradeRequestStatus::Approved]);
@@ -106,8 +108,8 @@ class NotificationChecklistTest extends TestCase
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
             'status' => UpgradeRequestStatus::UnderReview,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $request->update([
@@ -132,9 +134,9 @@ class NotificationChecklistTest extends TestCase
             'member_id' => $member->id,
             'from_tier' => 'Explorer',
             'to_tier' => 'Pioneer',
-            'status' => UpgradeRequestStatus::PaymentSubmitted,
-            'total_amount' => 4000,
-            'amount_paid' => 0,
+            'status' => UpgradeRequestStatus::UnderReview,
+            'funded_amount' => 0,
+            'fully_funded' => false,
         ]);
 
         $receipt = PaymentReceipt::query()->create([
@@ -158,8 +160,8 @@ class NotificationChecklistTest extends TestCase
 
     public function test_filament_bulk_notify_creates_notifications_for_selected_members(): void
     {
-        $admin = User::factory()->admin()->create();
-        $this->actingAs($admin);
+        $admin = Admin::factory()->create();
+        $this->actingAs($admin, 'admin');
 
         $first = Member::query()->create([
             'email' => 'first@example.com',
@@ -195,14 +197,14 @@ class NotificationChecklistTest extends TestCase
 
     public function test_filament_create_notification_delivers_to_chosen_member(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = Admin::factory()->create();
         $member = Member::query()->create([
             'email' => 'notify@example.com',
             'name' => 'Notify Member',
             'tier' => 'Explorer',
         ]);
 
-        $this->actingAs($admin);
+        $this->actingAs($admin, 'admin');
 
         Livewire::test(CreateAppNotification::class)
             ->fillForm([
@@ -220,6 +222,28 @@ class NotificationChecklistTest extends TestCase
             'title' => 'Welcome',
             'message' => 'Thanks for joining.',
             'read' => false,
+        ]);
+    }
+
+    public function test_under_review_status_creates_deposit_notification(): void
+    {
+        $member = $this->createMember();
+
+        Deposit::query()->create([
+            'member_id' => $member->id,
+            'amount' => 500,
+            'method' => DepositMethod::BankTransfer,
+            'proof_path' => 'proofs/check.jpg',
+            'reference' => 'ZAML/CHECKLST-JUL26',
+            'status' => UnderReview::class,
+            'open_slot' => $member->id,
+        ]);
+
+        $this->assertDatabaseHas('app_notifications', [
+            'member_id' => $member->id,
+            'type' => 'deposit',
+            'title' => 'Deposit Received',
+            'icon' => DepositMethod::BankTransfer->icon(),
         ]);
     }
 

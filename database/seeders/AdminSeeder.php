@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\MemberClearance;
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
+use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Member;
 use App\Models\User;
@@ -17,37 +18,33 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminUser = User::query()->updateOrCreate(
+        Admin::query()->updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Admin User',
+                'password' => 'password',
+                'type' => 'Super Admin',
+                'status' => 'active',
+            ],
+        );
+
+        $adminPortalUser = User::query()->updateOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin User',
                 'password' => 'password',
                 'email_verified_at' => now(),
-                'is_admin' => true,
             ],
         );
 
-        User::query()->updateOrCreate(
+        $testUser = User::query()->updateOrCreate(
             ['email' => 'test@example.com'],
             [
                 'name' => 'Test User',
                 'password' => 'password',
                 'email_verified_at' => now(),
-                'is_admin' => false,
             ],
         );
-
-        User::query()->updateOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => 'password',
-                'email_verified_at' => now(),
-                'is_admin' => false,
-            ],
-        );
-
-        $testUser = User::query()->where('email', 'test@example.com')->firstOrFail();
 
         Member::query()->updateOrCreate(
             ['email' => $testUser->email],
@@ -62,13 +59,13 @@ class AdminSeeder extends Seeder
         );
 
         Member::query()->updateOrCreate(
-            ['email' => $adminUser->email],
+            ['email' => $adminPortalUser->email],
             [
-                'user_id' => $adminUser->id,
-                'name' => $adminUser->name,
+                'user_id' => $adminPortalUser->id,
+                'name' => $adminPortalUser->name,
                 'tier' => 'Explorer',
                 'status' => MemberStatus::Active,
-                'role' => MemberRole::Admin,
+                'role' => MemberRole::Member,
                 'clearance' => MemberClearance::Internal,
             ],
         );

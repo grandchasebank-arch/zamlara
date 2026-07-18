@@ -18,7 +18,7 @@ use App\Http\Controllers\User\UpgradeRequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/tokens', [ApiTokenController::class, 'store']);
+Route::post('/tokens', [ApiTokenController::class, 'store'])->middleware('throttle:6,1');
 
 Route::get('/tiers', [TierController::class, 'index']);
 Route::get('/settings/public', [SettingsController::class, 'public']);

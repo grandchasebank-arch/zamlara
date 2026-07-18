@@ -35,6 +35,7 @@ class UpgradeRequestObserver
             $upgradeRequest->member,
             $upgradeRequest->status,
             $upgradeRequest->admin_notes,
+            $upgradeRequest,
         );
     }
 }

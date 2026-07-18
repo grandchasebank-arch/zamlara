@@ -19,7 +19,6 @@ class StoreUpgradeRequestRequest extends ApiFormRequest
     {
         return [
             'to_tier' => ['required', 'string', Rule::exists('tiers', 'name')->where('is_active', true)],
-            'from_tier' => ['sometimes', 'string', Rule::exists('tiers', 'name')->where('is_active', true)],
         ];
     }
 }
