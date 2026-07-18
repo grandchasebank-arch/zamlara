@@ -9,6 +9,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ViewField;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -75,7 +76,10 @@ class MemberForm
                             ->maxSize(5120)
                             ->helperText('Upload a photo (JPEG, PNG, WebP). Max 5 MB.'),
                         TextInput::make('title')->maxLength(255),
-                        TextInput::make('location')->maxLength(255),
+                        ViewField::make('location')
+                            ->label('Location / address')
+                            ->view('filament.forms.geoapify-location')
+                            ->columnSpanFull(),
                         DatePicker::make('member_since'),
                         TextInput::make('display_level')
                             ->disabled()
