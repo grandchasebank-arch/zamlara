@@ -5,6 +5,10 @@ namespace App\Models;
 use App\Enums\MemberClearance;
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
+use App\Support\MemberName;
+use Bavix\Wallet\Interfaces\Wallet;
+use Bavix\Wallet\Interfaces\WalletFloat;
+use Bavix\Wallet\Traits\HasWalletFloat;
 use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,16 +17,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-class Member extends Model
+class Member extends Model implements Wallet, WalletFloat
 {
     /** @use HasFactory<MemberFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, HasWalletFloat;
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
 
     protected $fillable = [
         'user_id',
         'badge_id',
         'email',
         'name',
+        'first_name',
+        'last_name',
         'tier',
         'status',
         'role',
@@ -58,6 +68,13 @@ class Member extends Model
     protected static function booted(): void
     {
         static::saving(function (Member $member): void {
+            if ($member->isDirty(['first_name', 'last_name']) || blank($member->name)) {
+                $member->name = MemberName::join(
+                    (string) $member->first_name,
+                    (string) $member->last_name,
+                );
+            }
+
             if (! $member->isDirty('tier')) {
                 return;
             }
@@ -87,6 +104,7 @@ class Member extends Model
             $member->profitDistributions()->delete();
             $member->featureOverrides()->delete();
             $member->tierChangeHistory()->delete();
+            $member->deposits()->delete();
         });
     }
 
@@ -113,6 +131,11 @@ class Member extends Model
     public function upgradeRequests(): HasMany
     {
         return $this->hasMany(UpgradeRequest::class);
+    }
+
+    public function deposits(): HasMany
+    {
+        return $this->hasMany(Deposit::class);
     }
 
     public function paymentReceipts(): HasMany
@@ -152,7 +175,16 @@ class Member extends Model
 
     public function isAdmin(): bool
     {
-        return $this->role === MemberRole::Admin;
+        $email = $this->email ?: $this->user?->email;
+
+        if (blank($email)) {
+            return false;
+        }
+
+        return Admin::query()
+            ->where('email', $email)
+            ->where('status', 'active')
+            ->exists();
     }
 
     public function isActive(): bool
@@ -169,6 +201,8 @@ class Member extends Model
             'id' => $this->id,
             'email' => $this->email,
             'name' => $this->name,
+            'first_name' => $this->first_name,
+            'last_name' => $this->last_name,
             'tier' => $this->tier,
             'status' => $this->status->value,
             'role' => $this->role->value,
@@ -178,6 +212,7 @@ class Member extends Model
             'member_since' => $this->member_since?->toDateString(),
             'avatar_url' => $this->avatar_url,
             'display_level' => $this->display_level,
+            'wallet_balance' => $this->balanceFloatNum,
             'badge_id' => $this->badge_id,
             'badge' => $this->relationLoaded('badge') ? $this->badge?->toApiArray() : null,
             'created_at' => $this->created_at?->toIso8601String(),

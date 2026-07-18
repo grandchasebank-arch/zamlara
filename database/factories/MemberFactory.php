@@ -29,12 +29,16 @@ class MemberFactory extends Factory
     public function definition(): array
     {
         $tier = fake()->randomElement(array_keys(self::TIER_LABELS));
+        $first = fake()->firstName();
+        $last = fake()->lastName();
 
         return [
             'user_id' => User::factory(),
             'badge_id' => null,
             'email' => fake()->unique()->safeEmail(),
-            'name' => fake()->name(),
+            'first_name' => $first,
+            'last_name' => $last,
+            'name' => trim($first.' '.$last),
             'tier' => $tier,
             'display_level' => self::TIER_LABELS[$tier],
             'status' => fake()->randomElement(MemberStatus::cases()),
@@ -49,11 +53,20 @@ class MemberFactory extends Factory
 
     public function forUser(User $user): static
     {
-        return $this->state(fn (): array => [
-            'user_id' => $user->id,
-            'email' => $user->email,
-            'name' => $user->name,
-        ]);
+        return $this->state(function () use ($user): array {
+            $parts = \App\Support\MemberName::split($user->name);
+
+            return [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'first_name' => $parts['first_name'] !== '' ? $parts['first_name'] : 'Member',
+                'last_name' => $parts['last_name'],
+                'name' => \App\Support\MemberName::join(
+                    $parts['first_name'] !== '' ? $parts['first_name'] : 'Member',
+                    $parts['last_name'],
+                ),
+            ];
+        });
     }
 
     public function explorer(): static
