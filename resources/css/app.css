@@ -161,3 +161,75 @@
 .portal-theme {
     --portal-card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
+
+/* Geoapify address autocomplete — match shadcn input + popover styling */
+.geoapify-autocomplete {
+    position: relative;
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-input {
+    display: flex;
+    height: 2.5rem;
+    width: 100%;
+    border-radius: calc(var(--radius) - 2px);
+    border: 1px solid var(--input);
+    background-color: var(--background);
+    padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--foreground);
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-input::placeholder {
+    color: var(--muted-foreground);
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.geoapify-autocomplete .geoapify-close-button {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    color: var(--muted-foreground);
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-items {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 0.25rem);
+    z-index: 50;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-item:hover,
+.geoapify-autocomplete .geoapify-autocomplete-items .active {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-item .icon {
+    color: var(--muted-foreground);
+}
+
+.geoapify-autocomplete .geoapify-autocomplete-item .secondary-part {
+    color: var(--muted-foreground);
+}

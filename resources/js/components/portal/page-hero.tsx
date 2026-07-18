@@ -1,20 +1,29 @@
 import { cn } from '@/lib/utils';
 import { type LucideIcon } from 'lucide-react';
+import { type ReactNode } from 'react';
 
 interface PageHeroProps {
-    icon: LucideIcon;
+    icon?: LucideIcon;
+    /** Custom visual (e.g. an avatar) rendered in place of the icon circle. */
+    visual?: ReactNode;
     title: string;
     description?: string;
     className?: string;
 }
 
-export function PageHero({ icon: Icon, title, description, className }: PageHeroProps) {
+export function PageHero({ icon: Icon, visual, title, description, className }: PageHeroProps) {
     return (
         <div className={cn('relative bg-gradient-to-r from-primary to-primary/80 px-6 py-8 text-primary-foreground', className)}>
             <div className="flex flex-col items-center text-center">
-                <div className="mb-4 rounded-full bg-primary-foreground/20 p-4 backdrop-blur-sm">
-                    <Icon className="size-10" />
-                </div>
+                {visual ? (
+                    <div className="mb-4">{visual}</div>
+                ) : (
+                    Icon && (
+                        <div className="mb-4 rounded-full bg-primary-foreground/20 p-4 backdrop-blur-sm">
+                            <Icon className="size-10" />
+                        </div>
+                    )
+                )}
                 <h2 className="text-2xl font-bold">{title}</h2>
                 {description && <p className="mt-1 text-primary-foreground/80">{description}</p>}
             </div>

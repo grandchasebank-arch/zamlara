@@ -13,7 +13,7 @@ import InputError from '@/components/input-error';
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { type BreadcrumbItem, type MemberProfile, type SharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Info, MapPin, User } from 'lucide-react';
+import { Camera, Info, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Profile', href: '/profile' }];
@@ -100,6 +100,14 @@ export default function Profile() {
                 </Alert>
             )}
 
+            <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={onAvatarChange}
+            />
+
             <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="min-w-0 lg:col-span-4">
                     {member ? (
@@ -108,56 +116,22 @@ export default function Profile() {
                             displayName={summaryName}
                             avatarSrc={avatarSrc}
                             onAvatarClick={openFilePicker}
+                            uploadProgress={progress?.percentage}
+                            avatarError={errors.avatar}
                         />
                     ) : (
                         <MemberSummarySkeleton />
                     )}
                 </div>
 
-                <Card className="min-w-0 overflow-hidden border shadow-md lg:col-span-8">
-                    <PageHero icon={User} title="Profile information" description="Update your portal profile details" />
-                    <div className="border-b px-6 py-4">
-                        <CardTitle className="text-base">Editable fields</CardTitle>
-                        <CardDescription>Changes apply to your member profile in the portal.</CardDescription>
-                    </div>
+                <Card className="min-w-0 border shadow-md lg:col-span-8">
+                    <CardHeader className="border-b">
+                        <CardTitle>Profile information</CardTitle>
+                        <CardDescription>Update your portal profile details.</CardDescription>
+                    </CardHeader>
                     <CardContent className="p-6">
                         {member ? (
-                            <form onSubmit={submit} className="space-y-6" encType="multipart/form-data">
-                                <FormField label="Email" htmlFor="email" hint="Contact support to change your email address.">
-                                    <Input id="email" value={member.email} disabled className="bg-muted" />
-                                </FormField>
-
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                                    <button
-                                        type="button"
-                                        onClick={openFilePicker}
-                                        className="mx-auto shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mx-0"
-                                        aria-label="Change photo"
-                                    >
-                                        <Avatar className="size-20 border-4 border-background shadow-md">
-                                            <AvatarImage src={avatarSrc} alt={summaryName} />
-                                            <AvatarFallback>{initialsFromName(summaryName)}</AvatarFallback>
-                                        </Avatar>
-                                    </button>
-                                    <div className="min-w-0 flex-1 space-y-2 text-center sm:text-left">
-                                        <Button type="button" variant="outline" size="sm" onClick={openFilePicker}>
-                                            Change photo
-                                        </Button>
-                                        <p className="text-xs text-muted-foreground">JPEG, PNG, or WebP. Max 5MB.</p>
-                                        {progress && (
-                                            <p className="text-xs text-muted-foreground">Uploading… {progress.percentage}%</p>
-                                        )}
-                                        <InputError message={errors.avatar} />
-                                    </div>
-                                    <input
-                                        ref={fileRef}
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        className="hidden"
-                                        onChange={onAvatarChange}
-                                    />
-                                </div>
-
+                            <form onSubmit={submit} className="space-y-5" encType="multipart/form-data">
                                 <div className="grid min-w-0 gap-5 md:grid-cols-2">
                                     <FormField label="First name" htmlFor="first_name" icon={User} error={errors.first_name}>
                                         <Input
@@ -175,13 +149,7 @@ export default function Profile() {
                                         />
                                     </FormField>
 
-                                    <FormField
-                                        label="Title"
-                                        htmlFor="title"
-                                        icon={User}
-                                        error={errors.title}
-                                        className="md:col-span-2"
-                                    >
+                                    <FormField label="Title" htmlFor="title" error={errors.title} className="md:col-span-2">
                                         <Input
                                             id="title"
                                             value={data.title}
@@ -192,7 +160,6 @@ export default function Profile() {
                                     <FormField
                                         label="Location"
                                         htmlFor="location"
-                                        icon={MapPin}
                                         error={errors.location}
                                         className="min-w-0 md:col-span-2"
                                     >
@@ -201,6 +168,15 @@ export default function Profile() {
                                             value={data.location}
                                             onChange={(value) => setData('location', value)}
                                         />
+                                    </FormField>
+
+                                    <FormField
+                                        label="Email"
+                                        htmlFor="email"
+                                        hint="Contact support to change your email address."
+                                        className="md:col-span-2"
+                                    >
+                                        <Input id="email" value={member.email} disabled className="bg-muted" />
                                     </FormField>
                                 </div>
 
@@ -248,30 +224,47 @@ function MemberSummaryCard({
     displayName: name,
     avatarSrc,
     onAvatarClick,
+    uploadProgress,
+    avatarError,
 }: {
     member: MemberProfile;
     displayName: string;
     avatarSrc?: string;
     onAvatarClick: () => void;
+    uploadProgress?: number;
+    avatarError?: string;
 }) {
     const initials = initialsFromName(name);
 
     return (
         <Card className="overflow-hidden border shadow-md">
-            <PageHero icon={User} title={name} description={member.email} className="pb-10" />
-            <CardContent className="-mt-6 space-y-4 p-6 pt-0">
-                <div className="flex justify-center">
+            <PageHero
+                title={name}
+                description={member.email}
+                visual={
                     <button
                         type="button"
                         onClick={onAvatarClick}
-                        className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="group relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
                         aria-label="Change photo"
                     >
-                        <Avatar className="size-20 border-4 border-background shadow-md">
+                        <Avatar className="size-24 border-4 border-primary-foreground/30 shadow-md">
                             <AvatarImage src={avatarSrc} alt={name} />
-                            <AvatarFallback>{initials}</AvatarFallback>
+                            <AvatarFallback className="text-lg">{initials}</AvatarFallback>
                         </Avatar>
+                        <span className="absolute bottom-0 right-0 flex size-8 items-center justify-center rounded-full bg-primary-foreground text-primary shadow-md transition-transform group-hover:scale-110">
+                            <Camera className="size-4" />
+                        </span>
                     </button>
+                }
+            />
+            <CardContent className="space-y-4 p-6">
+                <div className="space-y-1 text-center">
+                    <p className="text-xs text-muted-foreground">Tap the photo to change it. JPEG, PNG, or WebP, max 5MB.</p>
+                    {uploadProgress !== undefined && (
+                        <p className="text-xs text-muted-foreground">Uploading… {uploadProgress}%</p>
+                    )}
+                    <InputError message={avatarError} className="text-center" />
                 </div>
                 <div className="flex flex-wrap justify-center gap-2">
                     <Badge variant="secondary">{member.tier}</Badge>
