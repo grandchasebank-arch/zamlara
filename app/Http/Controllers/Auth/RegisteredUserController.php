@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,11 +47,20 @@ class RegisteredUserController extends Controller
                 'password' => Hash::make($request->password),
             ]);
 
-            Member::create([
+            $parts = \App\Support\MemberName::split($request->name);
+
+            $member = Member::create([
                 'user_id' => $user->id,
                 'email' => $request->email,
-                'name' => $request->name,
+                'first_name' => $parts['first_name'] !== '' ? $parts['first_name'] : 'Member',
+                'last_name' => $parts['last_name'],
+                'name' => \App\Support\MemberName::join(
+                    $parts['first_name'] !== '' ? $parts['first_name'] : 'Member',
+                    $parts['last_name'],
+                ),
             ]);
+
+            app(NotificationService::class)->notifyWelcome($member);
 
             return $user;
         });

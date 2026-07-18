@@ -11,6 +11,7 @@ use App\Filament\Resources\Members\Pages\CreateMember;
 use App\Filament\Resources\Members\Pages\EditMember;
 use App\Filament\Resources\Tiers\Pages\CreateTier;
 use App\Filament\Resources\Tiers\Pages\EditTier;
+use App\Models\Admin;
 use App\Models\Badge;
 use App\Models\Member;
 use App\Models\Tier;
@@ -34,9 +35,9 @@ class FilamentCrudTest extends TestCase
         $this->seed(TierSeeder::class);
     }
 
-    private function filamentAdmin(): User
+    private function filamentAdmin(): Admin
     {
-        return User::factory()->admin()->create();
+        return Admin::factory()->create();
     }
 
     public function test_tier_create_edit_and_delete_when_unreferenced(): void
@@ -87,9 +88,12 @@ class FilamentCrudTest extends TestCase
 
         $tier = Tier::query()->where('name', 'Explorer')->firstOrFail();
 
+        $holderParts = \App\Support\MemberName::split('Tier Holder');
         Member::query()->create([
             'email' => 'holder@example.com',
-            'name' => 'Tier Holder',
+            'first_name' => $holderParts['first_name'],
+            'last_name' => $holderParts['last_name'],
+            'name' => \App\Support\MemberName::join($holderParts['first_name'], $holderParts['last_name']),
             'tier' => $tier->name,
         ]);
 
@@ -152,9 +156,12 @@ class FilamentCrudTest extends TestCase
             'created_at' => now(),
         ]);
 
+        $badgedParts = \App\Support\MemberName::split('Badged Member');
         Member::query()->create([
             'email' => 'badged@example.com',
-            'name' => 'Badged Member',
+            'first_name' => $badgedParts['first_name'],
+            'last_name' => $badgedParts['last_name'],
+            'name' => \App\Support\MemberName::join($badgedParts['first_name'], $badgedParts['last_name']),
             'tier' => 'Explorer',
             'badge_id' => $badge->id,
         ]);
@@ -180,10 +187,10 @@ class FilamentCrudTest extends TestCase
             ->fillForm([
                 'user_id' => $linkedUser->id,
                 'email' => 'member-user@example.com',
-                'name' => 'Member User',
+                'first_name' => 'Member',
+                'last_name' => 'User',
                 'tier' => 'Explorer',
                 'status' => MemberStatus::Active,
-                'role' => MemberRole::Member,
                 'clearance' => MemberClearance::Internal,
             ])
             ->call('create')
@@ -191,12 +198,15 @@ class FilamentCrudTest extends TestCase
 
         $member = Member::query()->where('email', 'member-user@example.com')->first();
         $this->assertNotNull($member);
+        $this->assertSame('Member User', $member->name);
+        $this->assertSame('Member', $member->first_name);
+        $this->assertSame('User', $member->last_name);
         $this->assertSame('Level 1 Applicant', $member->display_level);
+        $this->assertSame(MemberRole::Member, $member->role);
 
         Livewire::test(EditMember::class, ['record' => $member->getRouteKey()])
             ->fillForm([
                 'tier' => 'Pioneer',
-                'role' => MemberRole::Admin,
                 'status' => MemberStatus::Active,
             ])
             ->call('save')
@@ -204,7 +214,7 @@ class FilamentCrudTest extends TestCase
 
         $member->refresh();
         $this->assertSame('Pioneer', $member->tier);
-        $this->assertSame(MemberRole::Admin, $member->role);
+        $this->assertSame(MemberRole::Member, $member->role);
         $this->assertSame('Level 2 Pioneer', $member->display_level);
 
         Livewire::test(EditMember::class, ['record' => $member->getRouteKey()])

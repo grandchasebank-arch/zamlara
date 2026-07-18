@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\Members\Schemas;
 
 use App\Enums\MemberClearance;
-use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
 use App\Models\Tier;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -31,8 +31,12 @@ class MemberForm
                             ->email()
                             ->required()
                             ->maxLength(255),
-                        TextInput::make('name')
+                        TextInput::make('first_name')
+                            ->label('First name')
                             ->required()
+                            ->maxLength(255),
+                        TextInput::make('last_name')
+                            ->label('Last name')
                             ->maxLength(255),
                     ]),
                 Section::make('Membership')
@@ -49,10 +53,9 @@ class MemberForm
                             ->preload()
                             ->nullable(),
                         Select::make('status')
-                            ->options(MemberStatus::class)
-                            ->required(),
-                        Select::make('role')
-                            ->options(MemberRole::class)
+                            ->options(collect(MemberStatus::cases())->mapWithKeys(
+                                fn (MemberStatus $status): array => [$status->value => $status->label()],
+                            )->all())
                             ->required(),
                         Select::make('clearance')
                             ->options(MemberClearance::class)
@@ -61,10 +64,19 @@ class MemberForm
                 Section::make('Profile')
                     ->columns(2)
                     ->schema([
+                        FileUpload::make('avatar_url')
+                            ->label('Profile photo')
+                            ->image()
+                            ->avatar()
+                            ->disk('public')
+                            ->directory('avatars')
+                            ->visibility('public')
+                            ->imageEditor()
+                            ->maxSize(5120)
+                            ->helperText('Upload a photo (JPEG, PNG, WebP). Max 5 MB.'),
                         TextInput::make('title')->maxLength(255),
                         TextInput::make('location')->maxLength(255),
                         DatePicker::make('member_since'),
-                        TextInput::make('avatar_url')->url()->maxLength(2048),
                         TextInput::make('display_level')
                             ->disabled()
                             ->dehydrated(false),
