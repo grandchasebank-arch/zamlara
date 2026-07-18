@@ -68,6 +68,12 @@ class Member extends Model implements Wallet, WalletFloat
     protected static function booted(): void
     {
         static::saving(function (Member $member): void {
+            if (blank($member->first_name) && filled($member->name)) {
+                $parts = MemberName::split($member->name);
+                $member->first_name = $parts['first_name'] !== '' ? $parts['first_name'] : 'Member';
+                $member->last_name = $parts['last_name'];
+            }
+
             if ($member->isDirty(['first_name', 'last_name']) || blank($member->name)) {
                 $member->name = MemberName::join(
                     (string) $member->first_name,

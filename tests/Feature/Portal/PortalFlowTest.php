@@ -63,11 +63,19 @@ class PortalFlowTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('portal/profile'));
 
         $this->patch('/profile', [
-            'name' => 'Portal Flow User',
+            'first_name' => 'Portal',
+            'last_name' => 'Flow User',
             'title' => 'Analyst',
             'location' => 'Austin, TX',
-            'avatar_url' => null,
         ])->assertRedirect(route('portal.profile'));
+
+        $this->assertDatabaseHas('members', [
+            'id' => $member->id,
+            'first_name' => 'Portal',
+            'last_name' => 'Flow User',
+            'name' => 'Portal Flow User',
+            'location' => 'Austin, TX',
+        ]);
 
         $this->get('/upgrades')
             ->assertOk()
