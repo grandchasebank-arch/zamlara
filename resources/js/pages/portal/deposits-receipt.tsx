@@ -1,24 +1,30 @@
+import AppLogoIcon from '@/components/app-logo-icon';
 import { CopyableValue } from '@/components/portal/copyable-value';
-import { PortalIcon } from '@/components/portal/portal-icon';
+import { PaymentTimeline } from '@/components/portal/payment-timeline';
 import { StatusBadge } from '@/components/portal/status-badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { useInertiaPoll } from '@/hooks/use-inertia-poll';
 import PortalLayout from '@/layouts/portal/portal-layout';
+import { downloadElementAsPng } from '@/lib/download-element';
 import { type BreadcrumbItem, type DepositRow, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Printer } from 'lucide-react';
-import { useMemo } from 'react';
+import { ArrowLeft, Download, FileImage, Loader2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 
 interface DepositsReceiptProps {
     deposit: DepositRow;
 }
 
-export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
-    const { flash } = usePage<SharedData>().props;
+const PENDING_STATUSES = ['pending', 'under_review'];
 
-    useInertiaPoll(['pending', 'under_review'].includes(deposit.status), ['deposit']);
+export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
+    const { flash, member, name: companyName } = usePage<SharedData>().props;
+    const receiptRef = useRef<HTMLDivElement>(null);
+    const [exporting, setExporting] = useState(false);
+
+    useInertiaPoll(PENDING_STATUSES.includes(deposit.status), ['deposit']);
 
     const breadcrumbs: BreadcrumbItem[] = useMemo(
         () => [
@@ -40,6 +46,27 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
               timeStyle: 'short',
           })
         : '—';
+
+    const receiptNumber = deposit.reference ?? deposit.id.slice(0, 8).toUpperCase();
+    const exportBase = `deposit-receipt-${receiptNumber.replace(/[^a-zA-Z0-9-_]/g, '-')}`;
+
+    const saveImage = async () => {
+        const node = receiptRef.current;
+
+        if (!node || exporting) {
+            return;
+        }
+
+        setExporting(true);
+
+        try {
+            await downloadElementAsPng(node, exportBase);
+        } catch (error) {
+            console.error('Receipt export failed', error);
+        } finally {
+            setExporting(false);
+        }
+    };
 
     return (
         <PortalLayout
@@ -64,74 +91,123 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                             All deposits
                         </Link>
                     </Button>
-                    <Button variant="outline" size="sm" type="button" className="print:hidden" onClick={() => window.print()}>
-                        <Printer className="size-4" />
-                        Print
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        disabled={exporting}
+                        onClick={() => void saveImage()}
+                    >
+                        {exporting ? (
+                            <Loader2 className="size-4 animate-spin" />
+                        ) : (
+                            <FileImage className="size-4" />
+                        )}
+                        Save image
+                    </Button>
+                    <Button variant="outline" size="sm" asChild>
+                        <a href={`/deposits/${deposit.id}/receipt`} download>
+                            <Download className="size-4" />
+                            Download PDF
+                        </a>
                     </Button>
                 </div>
 
-                <Card className="min-w-0 overflow-hidden border shadow-sm">
-                    <CardHeader className="bg-primary text-primary-foreground space-y-3">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div className="min-w-0 space-y-1">
-                                <CardTitle className="text-xl">Deposit receipt</CardTitle>
-                                <CardDescription className="text-primary-foreground/80">
-                                    Keep this reference for your records.
-                                </CardDescription>
-                            </div>
-                            <StatusBadge status={deposit.status} className="bg-background/15 text-primary-foreground self-start" />
+                <Card className="min-w-0 gap-0 overflow-hidden border py-0 shadow-sm">
+                    <div className="bg-primary h-1.5 w-full" aria-hidden />
+                    <CardContent className="space-y-8 p-6 sm:p-8">
+                        <div>
+                            <p className="text-muted-foreground mb-4 text-xs font-medium tracking-wide uppercase">
+                                Payment status
+                            </p>
+                            <PaymentTimeline status={deposit.status} submittedAt={deposit.created_at} />
                         </div>
-                        {deposit.reference && (
-                            <p className="font-mono text-sm break-all">Ref: {deposit.reference}</p>
-                        )}
-                    </CardHeader>
-                    <CardContent className="space-y-6 pt-6">
-                        <p className="text-muted-foreground text-sm">
-                            Deposit of <strong className="text-foreground">{amountDisplay}</strong> via{' '}
-                            <strong className="text-foreground">{deposit.method_label}</strong>.
-                        </p>
 
-                        <div className="bg-muted/40 grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
-                            {deposit.reference && (
-                                <CopyableValue
-                                    label="Reference ID"
-                                    value={deposit.reference}
-                                    className="sm:col-span-2"
-                                />
-                            )}
-                            <div>
-                                <p className="text-muted-foreground text-xs">Amount</p>
-                                <p className="text-sm font-medium">{amountDisplay}</p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground text-xs">Method</p>
-                                <p className="flex items-center gap-2 text-sm font-medium">
-                                    <PortalIcon icon="lucide:wallet" size={16} className="text-muted-foreground" />
-                                    {deposit.method_label}
-                                </p>
-                            </div>
-                            <div>
-                                <p className="text-muted-foreground text-xs">Status</p>
-                                <div className="mt-1">
+                        {/* Captured region for PDF / image export */}
+                        <div
+                            ref={receiptRef}
+                            className="bg-card space-y-8 rounded-lg border p-5 sm:p-6"
+                        >
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <AppLogoIcon className="text-primary size-9 shrink-0 fill-current" />
+                                    <p className="truncate text-lg font-semibold">{companyName}</p>
+                                </div>
+                                <div className="space-y-1 sm:text-right">
+                                    <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
+                                        Deposit receipt
+                                    </p>
+                                    <p className="font-mono text-sm font-medium break-all">{receiptNumber}</p>
                                     <StatusBadge status={deposit.status} />
                                 </div>
                             </div>
-                            <div>
-                                <p className="text-muted-foreground text-xs">Submitted</p>
-                                <p className="text-sm font-medium">{submittedDisplay}</p>
-                            </div>
-                        </div>
 
-                        <div className="flex flex-wrap gap-2 print:hidden">
-                            <Button asChild>
-                                <Link href="/deposits">Back to deposits</Link>
-                            </Button>
-                            <Button variant="outline" asChild>
-                                <Link href="/deposits/history">View all</Link>
-                            </Button>
+                            <div className="grid gap-6 sm:grid-cols-3">
+                                <div className="min-w-0 space-y-1">
+                                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                                        From
+                                    </p>
+                                    <p className="text-sm font-medium">{companyName}</p>
+                                </div>
+                                <div className="min-w-0 space-y-1">
+                                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                                        Billed to
+                                    </p>
+                                    <p className="truncate text-sm font-medium">{member?.name ?? '—'}</p>
+                                    {member?.email && (
+                                        <p className="text-muted-foreground truncate text-sm">{member.email}</p>
+                                    )}
+                                </div>
+                                <div className="min-w-0 space-y-1 sm:text-right">
+                                    <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                                        Submitted
+                                    </p>
+                                    <p className="text-sm font-medium">{submittedDisplay}</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="text-muted-foreground grid grid-cols-[1fr_auto] gap-4 border-b pb-2 text-xs font-medium tracking-wide uppercase">
+                                    <p>Description</p>
+                                    <p className="text-right">Amount</p>
+                                </div>
+                                <div className="grid grid-cols-[1fr_auto] gap-4 border-b py-3">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium">Account deposit</p>
+                                        <p className="text-muted-foreground text-sm">via {deposit.method_label}</p>
+                                    </div>
+                                    <p className="text-right text-sm font-medium tabular-nums">{amountDisplay}</p>
+                                </div>
+
+                                <div className="ml-auto mt-4 flex max-w-xs items-baseline justify-between gap-6 sm:max-w-sm">
+                                    <p className="text-sm font-medium">Total</p>
+                                    <p className="text-3xl font-bold tabular-nums">{amountDisplay}</p>
+                                </div>
+                            </div>
+
+                            {deposit.reference && (
+                                <div className="bg-muted/40 rounded-lg border p-3">
+                                    <CopyableValue label="Payment reference" value={deposit.reference} />
+                                </div>
+                            )}
+
+                            <p className="text-muted-foreground border-t pt-4 text-xs leading-relaxed">
+                                This receipt confirms a funding request submitted to {companyName}. Funds are credited
+                                to your account balance once the payment is confirmed. Keep the receipt number{' '}
+                                <span className="font-mono">{receiptNumber}</span> for any support enquiry.
+                            </p>
                         </div>
                     </CardContent>
                 </Card>
+
+                <div className="flex flex-wrap gap-2">
+                    <Button asChild>
+                        <Link href="/deposits">Back to deposits</Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href="/deposits/history">View all deposits</Link>
+                    </Button>
+                </div>
             </div>
         </PortalLayout>
     );

@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Deposit;
 use App\Models\Member;
+use App\Support\DepositReceiptPdf;
 use App\Support\MemberNotificationCopy;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -56,6 +57,16 @@ class DepositStatusMail extends Mailable implements ShouldQueue
      */
     public function attachments(): array
     {
-        return [];
+        $path = DepositReceiptPdf::path($this->deposit);
+
+        if (! DepositReceiptPdf::disk()->exists($path)) {
+            return [];
+        }
+
+        return [
+            Attachment::fromStorage($path)
+                ->as(DepositReceiptPdf::filename($this->deposit))
+                ->withMime('application/pdf'),
+        ];
     }
 }

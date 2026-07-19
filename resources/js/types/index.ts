@@ -129,6 +129,8 @@ export interface PortalThemeConfig {
     mobile_nav: {
         variant: string;
         fab_icon: string;
+        /** Inertia components that show the mobile bottom bar; others are focused views. */
+        visible_on_components?: string[];
         items: PortalThemeNavItem[];
     };
     dashboard: {

@@ -233,3 +233,16 @@
 .geoapify-autocomplete .geoapify-autocomplete-item .secondary-part {
     color: var(--muted-foreground);
 }
+
+/* Print: hide app chrome so receipts print as clean documents */
+@media print {
+    [data-variant][data-side], /* desktop sidebar + gap */
+    header,
+    nav {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+}

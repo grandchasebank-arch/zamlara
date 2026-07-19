@@ -33,3 +33,9 @@ Portal pages must not cause page-level horizontal scroll on small screens (espec
 - Wide tables: scroll **inside** `PortalTable` (`overflow-x-auto`), never expand the page
 - Badges/labels: use compact status text; truncate with `max-w-full` / `min-w-0`
 - Flex rows: prefer `flex-col` on mobile, or `min-w-0` + `shrink` on long text children
+
+## Mobile bottom bar (focused views)
+
+Show the portal mobile bottom bar only on primary destinations listed in `config/portal-theme.php` → `mobile_nav.visible_on_components` (dashboard, deposits list/history, upgrades, receipts, profile, notifications).
+
+Hide it on focused / detail flows (deposit receipt, payment step, new-deposit form, settings pages) so the task or document uses the full viewport — standard SPA tab-bar pattern. When adding a new portal page, decide explicitly: list it in `visible_on_components` or leave it focused (bar hidden).

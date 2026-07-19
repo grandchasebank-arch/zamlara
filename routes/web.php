@@ -40,6 +40,7 @@ Route::middleware(['auth', 'portal.member'])->group(function () {
     Route::get('deposits/payment', [DepositController::class, 'payment'])->name('portal.deposits.payment');
     Route::post('deposits', [DepositController::class, 'store'])->name('portal.deposits.store');
     Route::get('deposits/{deposit}', [DepositController::class, 'show'])->name('portal.deposits.show');
+    Route::get('deposits/{deposit}/receipt', [DepositController::class, 'receipt'])->name('portal.deposits.receipt');
     Route::get('upgrades', [UpgradeController::class, 'index'])->name('portal.upgrades');
     Route::post('upgrades', [UpgradeController::class, 'store'])->name('portal.upgrades.store');
     Route::delete('upgrades/{upgradeRequest}', [UpgradeController::class, 'destroy'])->name('portal.upgrades.destroy');

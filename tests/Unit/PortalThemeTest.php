@@ -68,6 +68,8 @@ class PortalThemeTest extends TestCase
         $theme = PortalTheme::toInertiaArray(null, []);
 
         $this->assertSame(['home', 'settings'], collect($theme['mobile_nav']['items'])->pluck('key')->all());
+        $this->assertContains('portal/dashboard', $theme['mobile_nav']['visible_on_components']);
+        $this->assertNotContains('portal/deposits-receipt', $theme['mobile_nav']['visible_on_components']);
         $this->assertSame([], $theme['dashboard']['quick_actions']);
         $this->assertSame('4xl', $theme['layout']['pages']['upgrades']);
         $this->assertSame('8xl', $theme['layout']['pages']['dashboard']);

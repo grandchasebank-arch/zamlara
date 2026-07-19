@@ -61,6 +61,20 @@ return [
     'mobile_nav' => [
         'variant' => env('PORTAL_THEME_MOBILE_NAV_VARIANT', 'fab'),
         'fab_icon' => env('PORTAL_THEME_MOBILE_FAB_ICON', 'grid'),
+        /*
+         | Inertia page components where the mobile bottom bar is shown.
+         | Detail / focused flows (receipt, payment, settings forms) stay off
+         | so the document or task can use the full viewport — tab-bar pattern.
+         */
+        'visible_on_components' => [
+            'portal/dashboard',
+            'portal/deposits',
+            'portal/deposits-history',
+            'portal/upgrades',
+            'portal/receipts',
+            'portal/profile',
+            'portal/notifications',
+        ],
         'items' => [
             [
                 'key' => 'home',

@@ -4,7 +4,9 @@ namespace App\Observers;
 
 use App\Models\Deposit;
 use App\Services\NotificationService;
+use App\States\Deposit\Confirmed;
 use App\States\Deposit\Pending;
+use App\Support\DepositReceiptPdf;
 
 class DepositObserver
 {
@@ -21,7 +23,22 @@ class DepositObserver
             return;
         }
 
+        $this->storeReceiptIfConfirmed($deposit);
         $this->notifyIfPossible($deposit);
+    }
+
+    /** Store the receipt PDF before notifying so the status email can attach it. */
+    private function storeReceiptIfConfirmed(Deposit $deposit): void
+    {
+        if (! $deposit->status->equals(Confirmed::class)) {
+            return;
+        }
+
+        try {
+            DepositReceiptPdf::store($deposit);
+        } catch (\Throwable $exception) {
+            report($exception); // Never block the status transition on PDF generation
+        }
     }
 
     private function notifyIfPossible(Deposit $deposit): void

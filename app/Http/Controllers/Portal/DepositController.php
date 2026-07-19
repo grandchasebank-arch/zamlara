@@ -10,11 +10,14 @@ use App\Http\Requests\Portal\StartDepositRequest;
 use App\Http\Requests\Portal\StoreDepositRequest;
 use App\Models\Deposit;
 use App\Services\DepositService;
+use App\States\Deposit\Confirmed;
+use App\Support\DepositReceiptPdf;
 use App\Support\DepositReference;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class DepositController extends Controller
@@ -77,6 +80,27 @@ class DepositController extends Controller
         return Inertia::render('portal/deposits-receipt', [
             'deposit' => $owned->toApiArray(),
         ]);
+    }
+
+    public function receipt(Request $request, Deposit $deposit): SymfonyResponse
+    {
+        try {
+            $owned = $this->deposits->findForMember($request->member(), $deposit->id);
+        } catch (ApiDomainException $exception) {
+            throw new HttpException($exception->status, $exception->getMessage());
+        }
+
+        $filename = DepositReceiptPdf::filename($owned);
+
+        // Confirmed receipts are stored once; other statuses stream a fresh
+        // render so the document never shows a stale status.
+        if ($owned->status->equals(Confirmed::class)) {
+            $path = DepositReceiptPdf::store($owned);
+
+            return DepositReceiptPdf::disk()->download($path, $filename);
+        }
+
+        return DepositReceiptPdf::render($owned)->download($filename);
     }
 
     public function create(Request $request): Response|RedirectResponse

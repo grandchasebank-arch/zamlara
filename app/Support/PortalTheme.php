@@ -21,6 +21,9 @@ class PortalTheme
             'mobile_nav' => [
                 'variant' => config('portal-theme.mobile_nav.variant', 'fab'),
                 'fab_icon' => config('portal-theme.mobile_nav.fab_icon', 'grid'),
+                'visible_on_components' => array_values(
+                    config('portal-theme.mobile_nav.visible_on_components', [])
+                ),
                 'items' => self::resolveNavItems(
                     config('portal-theme.mobile_nav.items', []),
                     $member,
