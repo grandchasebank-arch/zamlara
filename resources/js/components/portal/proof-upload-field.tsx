@@ -1,4 +1,5 @@
 import { PortalIcon } from '@/components/portal/portal-icon';
+import { UploadProgressBar } from '@/components/portal/upload-progress-bar';
 import { cn } from '@/lib/utils';
 import { useId, useRef, type ChangeEvent, type DragEvent } from 'react';
 
@@ -9,9 +10,19 @@ interface ProofUploadFieldProps {
     error?: string;
     onChange: (file: File | null) => void;
     disabled?: boolean;
+    /** 0–100 while the file is uploading via Inertia FormData. */
+    uploadProgress?: number | null;
 }
 
-export function ProofUploadField({ id, accept, file, error, onChange, disabled }: ProofUploadFieldProps) {
+export function ProofUploadField({
+    id,
+    accept,
+    file,
+    error,
+    onChange,
+    disabled,
+    uploadProgress,
+}: ProofUploadFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const generatedId = useId();
     const fieldId = id ?? generatedId;
@@ -66,6 +77,7 @@ export function ProofUploadField({ id, accept, file, error, onChange, disabled }
                     onChange={onInputChange}
                 />
             </label>
+            <UploadProgressBar percentage={uploadProgress} label="Uploading proof…" />
             {error && <p className="text-destructive text-sm font-medium">{error}</p>}
         </div>
     );

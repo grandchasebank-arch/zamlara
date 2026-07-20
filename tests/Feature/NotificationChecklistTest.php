@@ -94,7 +94,7 @@ class NotificationChecklistTest extends TestCase
         $this->assertDatabaseHas('app_notifications', [
             'member_id' => $member->id,
             'type' => 'upgrade',
-            'title' => 'Upgrade Request Approved',
+            'title' => 'Upgrade Approved',
         ]);
     }
 
@@ -120,8 +120,8 @@ class NotificationChecklistTest extends TestCase
         $this->assertDatabaseHas('app_notifications', [
             'member_id' => $member->id,
             'type' => 'upgrade',
-            'title' => 'Upgrade Request Update',
-            'message' => 'Your upgrade request was not approved. Admin note: Insufficient documentation',
+            'title' => 'Upgrade Not Approved',
+            'message' => 'Your upgrade request was not approved. Reason: Insufficient documentation',
         ]);
     }
 
@@ -154,7 +154,7 @@ class NotificationChecklistTest extends TestCase
         $this->assertDatabaseHas('app_notifications', [
             'member_id' => $member->id,
             'type' => 'receipt',
-            'title' => 'Payment Receipt Accepted',
+            'title' => 'Upgrade Payment Proof Accepted',
         ]);
     }
 

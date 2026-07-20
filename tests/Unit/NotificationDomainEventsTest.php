@@ -145,8 +145,8 @@ class NotificationDomainEventsTest extends TestCase
         $this->assertDatabaseHas('app_notifications', [
             'member_id' => $member->id,
             'type' => 'receipt',
-            'title' => 'Payment Receipt Update',
-            'message' => "We couldn't verify this receipt. Admin note: Amount mismatch",
+            'title' => 'Upgrade Payment Proof Not Verified',
+            'message' => "We couldn't verify this payment proof. Reason: Amount mismatch. Please upload a clearer proof or contact support.",
         ]);
 
         Mail::assertQueued(ReceiptReviewMail::class);
@@ -215,8 +215,8 @@ class NotificationDomainEventsTest extends TestCase
         $this->assertDatabaseHas('app_notifications', [
             'member_id' => $member->id,
             'type' => 'deposit',
-            'title' => 'Deposit Update',
-            'message' => 'Your deposit of $100.00 was not approved. Admin note: Unreadable proof',
+            'title' => 'Deposit Not Approved',
+            'message' => 'Your deposit of $100.00 was not approved. Reason: Unreadable proof',
         ]);
 
         Mail::assertQueued(DepositStatusMail::class);

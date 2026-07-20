@@ -47,6 +47,7 @@ class UpgradeStatusMail extends Mailable implements ShouldQueue
                 'fromTier' => $this->upgradeRequest->from_tier,
                 'toTier' => $this->upgradeRequest->to_tier,
                 'actionUrl' => url('/upgrades'),
+                'actionLabel' => 'View upgrades',
             ],
         );
     }

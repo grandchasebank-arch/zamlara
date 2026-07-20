@@ -36,6 +36,14 @@ class DepositStatusMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         $copy = MemberNotificationCopy::deposit($this->outcome, $this->deposit);
+        $hasPdf = $this->outcome === 'confirmed'
+            && DepositReceiptPdf::disk()->exists(DepositReceiptPdf::path($this->deposit));
+
+        $actionLabel = match ($this->outcome) {
+            'confirmed' => 'View receipt',
+            'rejected' => 'View deposit',
+            default => 'Track deposit',
+        };
 
         return new Content(
             markdown: 'emails.deposit-status',
@@ -44,10 +52,12 @@ class DepositStatusMail extends Mailable implements ShouldQueue
                 'title' => $copy['title'] ?? 'Deposit Update',
                 'message' => $copy['message'] ?? '',
                 'amount' => number_format((float) $this->deposit->amount, 2),
-                'method' => $this->deposit->method->value,
+                'method' => $this->deposit->method->label(),
                 'reference' => $this->deposit->reference,
                 'outcome' => $this->outcome,
-                'actionUrl' => url('/deposits/history'),
+                'hasPdfAttachment' => $hasPdf,
+                'actionLabel' => $actionLabel,
+                'actionUrl' => url('/deposits/'.$this->deposit->id),
             ],
         );
     }

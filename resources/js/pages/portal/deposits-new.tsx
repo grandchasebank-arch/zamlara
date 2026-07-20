@@ -1,5 +1,6 @@
 import { FormField } from '@/components/portal/form-field';
 import { PortalIcon } from '@/components/portal/portal-icon';
+import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
 import { SelectableCard } from '@/components/portal/selectable-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -130,9 +131,12 @@ export default function DepositsNew({
 
                             {errors.portal && <p className="text-destructive text-sm font-medium">{errors.portal}</p>}
 
-                            <Button type="submit" disabled={processing || !method || !amount}>
-                                Continue to payment
-                            </Button>
+                            <PortalSubmitButton
+                                processing={processing}
+                                disabled={!method || !amount}
+                                idleLabel="Continue to payment"
+                                processingLabel="Preparing payment…"
+                            />
                         </form>
                     </CardContent>
                 </Card>

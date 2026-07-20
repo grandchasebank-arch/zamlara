@@ -1,6 +1,7 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { CopyableValue } from '@/components/portal/copyable-value';
 import { PaymentTimeline } from '@/components/portal/payment-timeline';
+import { PortalIcon } from '@/components/portal/portal-icon';
 import { StatusBadge } from '@/components/portal/status-badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,9 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
     const receiptRef = useRef<HTMLDivElement>(null);
     const [exporting, setExporting] = useState(false);
 
-    useInertiaPoll(PENDING_STATUSES.includes(deposit.status), ['deposit']);
+    const isPending = PENDING_STATUSES.includes(deposit.status);
+
+    useInertiaPoll(isPending, ['deposit']);
 
     const breadcrumbs: BreadcrumbItem[] = useMemo(
         () => [
@@ -77,10 +80,10 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
         >
             <Head title="Deposit receipt" />
 
-            <div className="space-y-6">
-                {flash.success && (
-                    <Alert>
-                        <AlertDescription>{flash.success}</AlertDescription>
+            <div className="space-y-6 pb-24">
+                {flash.error && (
+                    <Alert variant="destructive">
+                        <AlertDescription>{flash.error}</AlertDescription>
                     </Alert>
                 )}
 
@@ -90,26 +93,6 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                             <ArrowLeft className="size-4" />
                             All deposits
                         </Link>
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        disabled={exporting}
-                        onClick={() => void saveImage()}
-                    >
-                        {exporting ? (
-                            <Loader2 className="size-4 animate-spin" />
-                        ) : (
-                            <FileImage className="size-4" />
-                        )}
-                        Save image
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
-                        <a href={`/deposits/${deposit.id}/receipt`} download>
-                            <Download className="size-4" />
-                            Download PDF
-                        </a>
                     </Button>
                 </div>
 
@@ -174,7 +157,10 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                                 <div className="grid grid-cols-[1fr_auto] gap-4 border-b py-3">
                                     <div className="min-w-0">
                                         <p className="text-sm font-medium">Account deposit</p>
-                                        <p className="text-muted-foreground text-sm">via {deposit.method_label}</p>
+                                        <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
+                                            <PortalIcon icon={deposit.method_icon} size={16} />
+                                            via {deposit.method_label}
+                                        </p>
                                     </div>
                                     <p className="text-right text-sm font-medium tabular-nums">{amountDisplay}</p>
                                 </div>
@@ -199,13 +185,25 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                         </div>
                     </CardContent>
                 </Card>
+            </div>
 
-                <div className="flex flex-wrap gap-2">
-                    <Button asChild>
-                        <Link href="/deposits">Back to deposits</Link>
+            <div className="bg-background/95 border-border fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur supports-[backdrop-filter]:bg-background/80">
+                <div className="mx-auto flex w-full max-w-4xl gap-2 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+                    <Button
+                        variant="outline"
+                        className="min-w-0 flex-1"
+                        type="button"
+                        disabled={exporting}
+                        onClick={() => void saveImage()}
+                    >
+                        {exporting ? <Loader2 className="size-4 animate-spin" /> : <FileImage className="size-4" />}
+                        Save image
                     </Button>
-                    <Button variant="outline" asChild>
-                        <Link href="/deposits/history">View all deposits</Link>
+                    <Button variant="default" className="min-w-0 flex-1" asChild>
+                        <a href={`/deposits/${deposit.id}/receipt`} download>
+                            <Download className="size-4" />
+                            Download PDF
+                        </a>
                     </Button>
                 </div>
             </div>

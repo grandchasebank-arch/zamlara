@@ -7,6 +7,7 @@ use App\Exceptions\ApiDomainException;
 use App\Models\Member;
 use App\Models\PaymentReceipt;
 use App\Services\ReceiptReviewService;
+use App\Support\AdminMember;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -76,10 +77,6 @@ class PaymentReceiptsRelationManager extends RelationManager
 
     private function reviewer(): Member
     {
-        $member = auth()->user()?->member;
-
-        abort_unless($member instanceof Member, 403, 'Admin member profile required to review receipts.');
-
-        return $member;
+        return AdminMember::resolveOrAbort('Admin member profile required to review receipts. Link a member with the same email as this admin account.');
     }
 }

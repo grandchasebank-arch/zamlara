@@ -5,6 +5,10 @@ Hello **{{ $recipientName }}**,
 
 {{ $message }}
 
+@if ($hasPdfAttachment ?? false)
+A PDF receipt is attached to this email for your records.
+@endif
+
 <x-mail::panel>
 **Amount:** ${{ $amount }}
 
@@ -14,7 +18,7 @@ Hello **{{ $recipientName }}**,
 </x-mail::panel>
 
 <x-mail::button :url="$actionUrl">
-View deposit history
+{{ $actionLabel ?? 'View deposit' }}
 </x-mail::button>
 
 Thanks,<br>

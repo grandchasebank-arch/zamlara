@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\FeatureFlags\RelationManagers;
 
 use App\Models\Member;
+use App\Support\AdminMember;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -64,7 +65,7 @@ class MemberOverridesRelationManager extends RelationManager
 
     private function adminMemberId(): ?string
     {
-        $member = auth()->user()?->member;
+        $member = AdminMember::resolve();
 
         return $member instanceof Member ? $member->id : null;
     }

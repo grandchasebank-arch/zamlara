@@ -1,6 +1,7 @@
 import { CalloutCard } from '@/components/portal/callout-card';
 import { CopyableValue } from '@/components/portal/copyable-value';
 import { PortalIcon } from '@/components/portal/portal-icon';
+import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
 import { ProofUploadField } from '@/components/portal/proof-upload-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,9 +27,9 @@ interface DepositsPaymentProps {
 
 function PaymentStep({ step, title, description, children }: { step: number; title: string; description?: string; children: ReactNode }) {
     return (
-        <div className="flex gap-4">
+        <div className="flex gap-3 sm:gap-4">
             <div
-                className="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                className="bg-primary/10 text-primary flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold sm:size-7 sm:text-sm"
                 aria-hidden
             >
                 {step}
@@ -44,10 +45,11 @@ function PaymentStep({ step, title, description, children }: { step: number; tit
     );
 }
 
-export default function DepositsPayment({ amount, reference, paymentMethod }: DepositsPaymentProps) {
+export default function DepositsPayment({ amount, reference: _reference, paymentMethod }: DepositsPaymentProps) {
     const { errors } = usePage<SharedData>().props;
     const [proof, setProof] = useState<File | null>(null);
     const [processing, setProcessing] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
     const amountDisplay = useMemo(
         () => `$${amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
@@ -62,13 +64,20 @@ export default function DepositsPayment({ amount, reference, paymentMethod }: De
         }
 
         setProcessing(true);
+        setUploadProgress(0);
 
         router.post(
             '/deposits',
             { proof },
             {
                 forceFormData: true,
-                onFinish: () => setProcessing(false),
+                onProgress: (event) => {
+                    setUploadProgress(event?.percentage ?? null);
+                },
+                onFinish: () => {
+                    setProcessing(false);
+                    setUploadProgress(null);
+                },
             },
         );
     };
@@ -83,7 +92,7 @@ export default function DepositsPayment({ amount, reference, paymentMethod }: De
             <Head title="Make payment" />
 
             <div className="space-y-6">
-                <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
+                <Button variant="outline" size="sm" asChild className="w-fit">
                     <Link href="/deposits/new">
                         <ArrowLeft className="size-4" />
                         Change method or amount
@@ -91,10 +100,9 @@ export default function DepositsPayment({ amount, reference, paymentMethod }: De
                 </Button>
 
                 <Card className="min-w-0 border py-0 shadow-sm">
-                    <CardContent className="space-y-8 p-6 sm:p-8">
+                    <CardContent className="space-y-8 p-4 sm:p-8">
                         {/* Hero: the one number that matters */}
                         <div className="space-y-1 border-b pb-6 text-center">
-                            <p className="text-muted-foreground text-xs font-medium tracking-widest uppercase">Send exactly</p>
                             <p className="text-4xl font-bold tabular-nums">{amountDisplay}</p>
                             <p className="text-muted-foreground flex items-center justify-center gap-1.5 text-sm">
                                 {paymentMethod.icon && <PortalIcon icon={paymentMethod.icon} size={16} />}
@@ -106,14 +114,9 @@ export default function DepositsPayment({ amount, reference, paymentMethod }: De
                             <PaymentStep
                                 step={1}
                                 title="Send your payment"
-                                description={`Use the ${paymentMethod.label} details below. Include your reference in the payment memo when possible.`}
+                                description={`Use the ${paymentMethod.label} details below to complete your transfer.`}
                             >
                                 <div className="bg-muted/40 space-y-3 rounded-lg border p-4">
-                                    <CopyableValue
-                                        label="Reference ID"
-                                        value={reference}
-                                        className="bg-background/60 rounded-md border border-transparent px-2 py-1.5"
-                                    />
                                     {paymentMethod.pay_to?.map((row) => (
                                         <CopyableValue
                                             key={`${row.label}-${row.value}`}
@@ -143,13 +146,17 @@ export default function DepositsPayment({ amount, reference, paymentMethod }: De
                                         error={errors.proof}
                                         onChange={setProof}
                                         disabled={processing}
+                                        uploadProgress={uploadProgress}
                                     />
 
                                     {errors.portal && <p className="text-destructive text-sm font-medium">{errors.portal}</p>}
 
-                                    <Button type="submit" disabled={processing || !proof}>
-                                        Submit deposit for review
-                                    </Button>
+                                    <PortalSubmitButton
+                                        processing={processing}
+                                        disabled={!proof}
+                                        idleLabel="Submit deposit for review"
+                                        processingLabel="Submitting…"
+                                    />
                                     <p className="text-muted-foreground text-xs">
                                         Your deposit is reviewed by our team. Funds appear in your balance once the payment is
                                         confirmed.

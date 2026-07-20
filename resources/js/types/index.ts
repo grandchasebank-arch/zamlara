@@ -60,6 +60,7 @@ export interface DepositRow {
     amount: string | number;
     method: string;
     method_label: string;
+    method_icon: string;
     reference: string | null;
     status: string;
     created_at: string | null;

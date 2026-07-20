@@ -1,15 +1,16 @@
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { AddressAutocomplete } from '@/components/portal/address-autocomplete';
 import { CalloutCard } from '@/components/portal/callout-card';
 import { FormField } from '@/components/portal/form-field';
 import { PageHero } from '@/components/portal/page-hero';
+import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
+import { UploadProgressBar } from '@/components/portal/upload-progress-bar';
 import InputError from '@/components/input-error';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { type BreadcrumbItem, type MemberProfile, type SharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
@@ -94,9 +95,9 @@ export default function Profile() {
         <PortalLayout breadcrumbs={breadcrumbs} title="Profile" description="Manage your portal profile" page="profile">
             <Head title="Profile" />
 
-            {flash.success && (
-                <Alert>
-                    <AlertDescription>{flash.success}</AlertDescription>
+            {flash.error && (
+                <Alert variant="destructive">
+                    <AlertDescription>{flash.error}</AlertDescription>
                 </Alert>
             )}
 
@@ -181,9 +182,12 @@ export default function Profile() {
                                 </div>
 
                                 <InputError message={errors.portal} />
-                                <Button type="submit" disabled={processing} className="w-full sm:w-auto">
-                                    Save changes
-                                </Button>
+                                <PortalSubmitButton
+                                    processing={processing}
+                                    idleLabel="Save changes"
+                                    processingLabel="Saving…"
+                                    className="w-full sm:w-auto"
+                                />
                             </form>
                         ) : (
                             <div className="space-y-2">
@@ -261,9 +265,7 @@ function MemberSummaryCard({
             <CardContent className="space-y-4 p-6">
                 <div className="space-y-1 text-center">
                     <p className="text-xs text-muted-foreground">Tap the photo to change it. JPEG, PNG, or WebP, max 5MB.</p>
-                    {uploadProgress !== undefined && (
-                        <p className="text-xs text-muted-foreground">Uploading… {uploadProgress}%</p>
-                    )}
+                    <UploadProgressBar percentage={uploadProgress} label="Uploading photo…" className="mx-auto max-w-xs text-left" />
                     <InputError message={avatarError} className="text-center" />
                 </div>
                 <div className="flex flex-wrap justify-center gap-2">

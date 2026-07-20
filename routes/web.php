@@ -8,14 +8,58 @@ use App\Http\Controllers\Portal\NotificationController;
 use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Controllers\Portal\ReceiptController;
 use App\Http\Controllers\Portal\UpgradeController;
-use App\Mail\TestEmail;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/preview-mail', function () {
     abort_unless(app()->environment('local'), 404);
 
-    return new TestEmail;
+    $which = request()->query('mail', 'test');
+
+    if ($which === 'test') {
+        return new \App\Mail\TestEmail;
+    }
+
+    $user = \App\Models\User::query()->first();
+    $member = $user?->member ?? \App\Models\Member::query()->first();
+
+    abort_if($member === null, 404, 'Create a member first to preview mailables.');
+
+    return match ($which) {
+        'welcome' => new \App\Mail\WelcomeMail($member),
+        'deposit' => (function () use ($member) {
+            $deposit = \App\Models\Deposit::query()->where('member_id', $member->id)->latest()->first()
+                ?? \App\Models\Deposit::factory()->underReview()->create(['member_id' => $member->id]);
+
+            return new \App\Mail\DepositStatusMail($member, $deposit, $deposit->status->getValue());
+        })(),
+        'deposit-confirmed' => (function () use ($member) {
+            $deposit = \App\Models\Deposit::query()->where('member_id', $member->id)->latest()->first()
+                ?? \App\Models\Deposit::factory()->underReview()->create(['member_id' => $member->id]);
+
+            return new \App\Mail\DepositStatusMail($member, $deposit, 'confirmed');
+        })(),
+        'upgrade' => (function () use ($member) {
+            $upgrade = \App\Models\UpgradeRequest::query()->where('member_id', $member->id)->latest()->first();
+            abort_if($upgrade === null, 404, 'No upgrade request to preview.');
+
+            return new \App\Mail\UpgradeStatusMail($member, $upgrade, $upgrade->status);
+        })(),
+        'receipt' => (function () use ($member) {
+            $receipt = \App\Models\PaymentReceipt::query()
+                ->whereHas('upgradeRequest', fn ($q) => $q->where('member_id', $member->id))
+                ->latest()
+                ->first();
+            abort_if($receipt === null, 404, 'No payment receipt to preview.');
+
+            return new \App\Mail\ReceiptReviewMail(
+                $member,
+                $receipt,
+                \App\Enums\PaymentReceiptStatus::Accepted,
+            );
+        })(),
+        default => abort(404, 'Unknown mail preview. Try ?mail=welcome|deposit|deposit-confirmed|upgrade|receipt|test'),
+    };
 })->name('preview-mail');
 
 Route::get('/', function () {

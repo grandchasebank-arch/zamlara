@@ -21,7 +21,7 @@ export function NavMain({ groups = [] }: { groups?: NavGroup[] }) {
                                     isActive={isNavItemActive(page.url, item.url)}
                                     className="data-[active=true]:border-l-4 data-[active=true]:border-primary data-[active=true]:bg-primary/5"
                                 >
-                                    <Link href={item.url}>
+                                    <Link href={item.url} prefetch cacheFor="1m">
                                         {item.icon && <item.icon />}
                                         <span>{item.title}</span>
                                     </Link>

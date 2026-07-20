@@ -97,24 +97,29 @@ export default function Notifications({ notifications }: NotificationsProps) {
               : `You have ${unreadCount} unread notifications`;
 
     return (
-        <PortalLayout breadcrumbs={breadcrumbs} title="Notifications" description={unreadDescription} page="notifications">
+        <PortalLayout
+            breadcrumbs={breadcrumbs}
+            title="Notifications"
+            description={unreadDescription}
+            page="notifications"
+            headerActions={
+                unreadCount > 0 ? (
+                    <Button variant="outline" size="sm" onClick={markAllRead}>
+                        Mark all read
+                    </Button>
+                ) : undefined
+            }
+        >
             <Head title="Notifications" />
 
-            {flash.success && (
-                <Alert>
-                    <AlertDescription>{flash.success}</AlertDescription>
+            {flash.error && (
+                <Alert variant="destructive">
+                    <AlertDescription>{flash.error}</AlertDescription>
                 </Alert>
             )}
 
             <Card>
                 <CardContent className="p-0">
-                    {unreadCount > 0 && (
-                        <div className="border-border flex justify-end border-b px-4 py-3 sm:px-6">
-                            <Button variant="outline" size="sm" onClick={markAllRead}>
-                                Mark all read
-                            </Button>
-                        </div>
-                    )}
                     {notifications.length === 0 ? (
                         <p className="text-muted-foreground px-6 py-8 text-center text-sm">No notifications yet.</p>
                     ) : (
@@ -193,14 +198,15 @@ export default function Notifications({ notifications }: NotificationsProps) {
                     showClose={false}
                     className="z-[60] flex w-full flex-col gap-0 border-l p-0 sm:max-w-md"
                 >
+                    <div className="border-border flex items-center border-b px-4 py-3">
+                        <Button type="button" variant="ghost" size="sm" className="-ml-2 w-fit gap-1.5" onClick={closeDrawer}>
+                            <ArrowLeft className="size-4" />
+                            Back
+                        </Button>
+                    </div>
+
                     <SheetHeader className="border-border space-y-0 border-b p-0 text-left">
-                        <div className="flex items-center gap-2 px-3 py-3">
-                            <Button type="button" variant="ghost" size="sm" className="-ml-1 gap-1.5 px-2" onClick={closeDrawer}>
-                                <ArrowLeft className="size-4" />
-                                Back
-                            </Button>
-                        </div>
-                        <div className="flex items-start gap-3 px-4 pb-4">
+                        <div className="flex items-start gap-3 px-4 py-4">
                             {selected && (
                                 <span
                                     className={cn(

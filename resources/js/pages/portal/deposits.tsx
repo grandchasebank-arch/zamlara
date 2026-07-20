@@ -1,3 +1,4 @@
+import { DepositMethodIcon } from '@/components/portal/deposit-method-icon';
 import { StatusBadge } from '@/components/portal/status-badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -7,7 +8,7 @@ import PortalLayout from '@/layouts/portal/portal-layout';
 import { cn } from '@/lib/utils';
 import { type DepositRow, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowDownToLine, ArrowLeftRight, Plus, Wallet } from 'lucide-react';
+import { Plus, Wallet } from 'lucide-react';
 
 interface DepositsProps {
     walletBalance: number;
@@ -54,16 +55,10 @@ export default function Deposits({
     ]);
 
     return (
-        <PortalLayout breadcrumbs={[]} title="Deposits" description="Top up your wallet balance" page="deposits">
+        <PortalLayout breadcrumbs={[]} title="Deposits" description="Add funds to your wallet" page="deposits">
             <Head title="Deposits" />
 
             <div className="space-y-6">
-                {flash.success && (
-                    <Alert>
-                        <AlertDescription>{flash.success}</AlertDescription>
-                    </Alert>
-                )}
-
                 {flash.error && (
                     <Alert variant="destructive">
                         <AlertDescription>{flash.error}</AlertDescription>
@@ -90,29 +85,19 @@ export default function Deposits({
                             )}
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                            {blockNewDeposit ? (
-                                <Button type="button" size="sm" className="w-full" disabled>
+                        {blockNewDeposit ? (
+                            <Button type="button" size="sm" className="w-full sm:w-auto" disabled>
+                                <Plus className="size-4" />
+                                Deposit
+                            </Button>
+                        ) : (
+                            <Button asChild size="sm" className="w-full sm:w-auto">
+                                <Link href="/deposits/new">
                                     <Plus className="size-4" />
                                     Deposit
-                                </Button>
-                            ) : (
-                                <Button asChild size="sm" className="w-full">
-                                    <Link href="/deposits/new">
-                                        <Plus className="size-4" />
-                                        Deposit
-                                    </Link>
-                                </Button>
-                            )}
-                            <Button type="button" variant="outline" size="sm" className="w-full" disabled title="Coming soon">
-                                <ArrowDownToLine className="size-4" />
-                                Withdraw
+                                </Link>
                             </Button>
-                            <Button type="button" variant="outline" size="sm" className="w-full" disabled title="Coming soon">
-                                <ArrowLeftRight className="size-4" />
-                                Transfer
-                            </Button>
-                        </div>
+                        )}
                     </CardContent>
                 </Card>
 
@@ -130,7 +115,14 @@ export default function Deposits({
                     </CardHeader>
                     <CardContent className="p-0">
                         {deposits.length === 0 ? (
-                            <p className="text-muted-foreground p-6 text-center text-sm">No deposits yet.</p>
+                            <div className="flex flex-col items-center gap-3 p-6 text-center">
+                                <p className="text-muted-foreground text-sm">No deposits yet.</p>
+                                {!blockNewDeposit && (
+                                    <Button asChild size="sm">
+                                        <Link href="/deposits/new">Start a deposit</Link>
+                                    </Button>
+                                )}
+                            </div>
                         ) : (
                             <ul className="divide-border divide-y">
                                 {deposits.map((deposit) => (
@@ -139,12 +131,13 @@ export default function Deposits({
                                             href={`/deposits/${deposit.id}`}
                                             className="hover:bg-muted/40 flex items-center gap-3 px-4 py-4 transition-colors sm:px-6"
                                         >
-                                            <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-medium">{deposit.method_label}</p>
-                                                <p className="text-muted-foreground text-xs">
-                                                    {formatCreatedAt(deposit.created_at)}
-                                                </p>
-                                            </div>
+                                            <DepositMethodIcon
+                                                icon={deposit.method_icon}
+                                                label={deposit.method_label}
+                                                date={formatCreatedAt(deposit.created_at)}
+                                                size={28}
+                                                className="min-w-0 flex-1"
+                                            />
                                             <div className="flex shrink-0 flex-col items-end gap-1">
                                                 <p
                                                     className={cn(

@@ -12,7 +12,7 @@ Hello **{{ $recipientName }}**,
 @endif
 
 <x-mail::button :url="$actionUrl">
-View receipts
+{{ $actionLabel ?? 'View payment proofs' }}
 </x-mail::button>
 
 Thanks,<br>

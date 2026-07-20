@@ -7,6 +7,7 @@ use App\Models\Deposit;
 use App\Models\Member;
 use App\Services\DepositService;
 use App\States\Deposit\UnderReview;
+use App\Support\AdminMember;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -116,10 +117,6 @@ class DepositsTable
 
     private static function reviewer(): Member
     {
-        $member = auth()->user()?->member;
-
-        abort_unless($member instanceof Member, 403, 'Admin member profile required to review deposits.');
-
-        return $member;
+        return AdminMember::resolveOrAbort('Admin member profile required to review deposits. Link a member with the same email as this admin account.');
     }
 }

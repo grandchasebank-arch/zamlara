@@ -9,6 +9,7 @@ import {
     PortalTableRow,
     TableBody,
 } from '@/components/portal/portal-table-card';
+import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
 import { SelectableCard } from '@/components/portal/selectable-card';
 import { StatusBadge } from '@/components/portal/status-badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -95,9 +96,9 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
         <PortalLayout breadcrumbs={breadcrumbs} title="Upgrades" description="Request a membership tier upgrade" page="upgrades">
             <Head title="Upgrades" />
 
-            {flash.success && (
-                <Alert>
-                    <AlertDescription>{flash.success}</AlertDescription>
+            {flash.error && (
+                <Alert variant="destructive">
+                    <AlertDescription>{flash.error}</AlertDescription>
                 </Alert>
             )}
 
@@ -165,13 +166,13 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                                     <p className="text-destructive text-sm font-medium">{form.formState.errors.root.message}</p>
                                 )}
 
-                                <Button
-                                    type="submit"
-                                    disabled={processing || !selectedTier}
+                                <PortalSubmitButton
+                                    processing={processing}
+                                    disabled={!selectedTier}
+                                    idleLabel="Submit request"
+                                    processingLabel="Submitting…"
                                     className={cn('w-full sm:w-auto', !selectedTier && 'opacity-60')}
-                                >
-                                    Submit request
-                                </Button>
+                                />
                             </form>
                         </Form>
                     )}
@@ -185,7 +186,7 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                 title="Your requests"
                 description="Track funding progress and cancel in-flight requests."
                 isEmpty={upgradeRequests.length === 0}
-                emptyMessage="No upgrade requests yet."
+                emptyMessage="No upgrade requests yet. Choose a tier above to get started."
             >
                 {upgradeRequests.length > 0 && (
                     <>

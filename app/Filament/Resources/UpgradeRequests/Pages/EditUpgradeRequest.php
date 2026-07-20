@@ -7,6 +7,7 @@ use App\Filament\Resources\UpgradeRequests\UpgradeRequestResource;
 use App\Models\Member;
 use App\Models\UpgradeRequest;
 use App\Services\UpgradeRequestService;
+use App\Support\AdminMember;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
@@ -99,6 +100,6 @@ class EditUpgradeRequest extends EditRecord
 
     private function reviewerMember(): ?Member
     {
-        return auth()->user()?->member;
+        return AdminMember::resolve();
     }
 }

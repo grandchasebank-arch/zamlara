@@ -101,7 +101,7 @@ return [
             ],
             [
                 'key' => 'notifications',
-                'title' => 'Alerts',
+                'title' => 'Notifications',
                 'url' => '/notifications',
                 'icon' => 'bell',
                 'placement' => 'bar-right',
@@ -118,7 +118,7 @@ return [
             ],
             [
                 'key' => 'receipts',
-                'title' => 'Receipts',
+                'title' => 'Upgrade proofs',
                 'url' => '/receipts',
                 'icon' => 'file-up',
                 'placement' => 'menu',
@@ -142,7 +142,7 @@ return [
             'balance_label' => env('PORTAL_THEME_HERO_BALANCE_LABEL', 'Available Balance'),
             'greeting_prefix' => env('PORTAL_THEME_HERO_GREETING_PREFIX', 'Welcome back'),
             'primary_cta' => [
-                'label' => env('PORTAL_THEME_HERO_PRIMARY_CTA_LABEL', 'Top up'),
+                'label' => env('PORTAL_THEME_HERO_PRIMARY_CTA_LABEL', 'Deposit'),
                 'href' => env('PORTAL_THEME_HERO_PRIMARY_CTA_HREF', '/deposits'),
             ],
             'secondary_cta' => [
@@ -180,7 +180,7 @@ return [
             [
                 'key' => 'deposit',
                 'label' => 'Deposit',
-                'description' => 'Top up your wallet',
+                'description' => 'Add funds to your wallet',
                 'href' => '/deposits',
                 'icon' => 'wallet',
                 'tone' => 'primary',
@@ -197,8 +197,8 @@ return [
             ],
             [
                 'key' => 'receipts',
-                'label' => 'Receipts',
-                'description' => 'Upload payment proof',
+                'label' => 'Upgrade proofs',
+                'description' => 'Upload upgrade payment proof',
                 'href' => '/receipts',
                 'icon' => 'file-up',
                 'tone' => 'purple',

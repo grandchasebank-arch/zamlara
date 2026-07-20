@@ -18,17 +18,17 @@ class MemberNotificationCopy
         $content = match ($outcome) {
             'under_review' => [
                 'title' => 'Deposit Received',
-                'message' => "We've received your deposit of \${$amount} and it is queued for review.",
+                'message' => "We've received your deposit of \${$amount}. It is under review — we'll notify you when it's confirmed or if we need anything else.",
             ],
             'confirmed' => [
                 'title' => 'Deposit Confirmed',
-                'message' => "Your deposit of \${$amount} was confirmed and added to your wallet balance.",
+                'message' => "Your deposit of \${$amount} was confirmed and added to your wallet balance. Open the receipt anytime from Deposits.",
             ],
             'rejected' => [
-                'title' => 'Deposit Update',
+                'title' => 'Deposit Not Approved',
                 'message' => $deposit->admin_note
-                    ? "Your deposit of \${$amount} was not approved. Admin note: {$deposit->admin_note}"
-                    : "Your deposit of \${$amount} was not approved. Please contact support if you have questions.",
+                    ? "Your deposit of \${$amount} was not approved. Reason: {$deposit->admin_note}"
+                    : "Your deposit of \${$amount} was not approved. You can start a new deposit or contact support if you need help.",
             ],
             default => null,
         };
@@ -61,14 +61,14 @@ class MemberNotificationCopy
                 'message' => 'An administrator is reviewing your upgrade request. Top up your wallet if you still need to cover the tier price.',
             ],
             UpgradeRequestStatus::Approved->value => [
-                'title' => 'Upgrade Request Approved',
+                'title' => 'Upgrade Approved',
                 'message' => 'Your tier upgrade has been approved. Your new membership level is now active.',
             ],
             UpgradeRequestStatus::Rejected->value => [
-                'title' => 'Upgrade Request Update',
+                'title' => 'Upgrade Not Approved',
                 'message' => $adminNotes
-                    ? "Your upgrade request was not approved. Admin note: {$adminNotes}"
-                    : 'Your upgrade request could not be approved at this time. Please contact support.',
+                    ? "Your upgrade request was not approved. Reason: {$adminNotes}"
+                    : 'Your upgrade request could not be approved at this time. Please contact support or try again later.',
             ],
             default => null,
         };
@@ -90,14 +90,14 @@ class MemberNotificationCopy
     {
         $content = match ($status) {
             PaymentReceiptStatus::Accepted => [
-                'title' => 'Payment Receipt Accepted',
-                'message' => 'Your payment receipt was verified.',
+                'title' => 'Upgrade Payment Proof Accepted',
+                'message' => 'Your upgrade payment proof was verified. Check Upgrades for your funding progress.',
             ],
             PaymentReceiptStatus::Rejected => [
-                'title' => 'Payment Receipt Update',
+                'title' => 'Upgrade Payment Proof Not Verified',
                 'message' => $adminNote
-                    ? "We couldn't verify this receipt. Admin note: {$adminNote}"
-                    : "We couldn't verify this receipt. Please resubmit or contact support.",
+                    ? "We couldn't verify this payment proof. Reason: {$adminNote}. Please upload a clearer proof or contact support."
+                    : "We couldn't verify this payment proof. Please upload a clearer file or contact support.",
             ],
             default => null,
         };

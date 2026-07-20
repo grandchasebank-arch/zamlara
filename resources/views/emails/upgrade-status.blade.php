@@ -12,7 +12,7 @@ Hello **{{ $recipientName }}**,
 </x-mail::panel>
 
 <x-mail::button :url="$actionUrl">
-View upgrade requests
+{{ $actionLabel ?? 'View upgrades' }}
 </x-mail::button>
 
 Thanks,<br>

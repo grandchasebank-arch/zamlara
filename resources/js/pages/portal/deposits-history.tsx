@@ -7,6 +7,7 @@ import {
     PortalTableRow,
     TableBody,
 } from '@/components/portal/portal-table-card';
+import { DepositMethodIcon } from '@/components/portal/deposit-method-icon';
 import { StatusBadge } from '@/components/portal/status-badge';
 import { Button } from '@/components/ui/button';
 import { useInertiaPoll } from '@/hooks/use-inertia-poll';
@@ -67,6 +68,11 @@ export default function DepositsHistory({ deposits, walletBalance }: DepositsHis
                     description="Open Receipt to view the full deposit confirmation."
                     isEmpty={deposits.length === 0}
                     emptyMessage="No deposits yet."
+                    emptyAction={
+                        <Button asChild size="sm">
+                            <Link href="/deposits/new">Start a deposit</Link>
+                        </Button>
+                    }
                 >
                     {deposits.length > 0 && (
                         <PortalTable>
@@ -103,7 +109,9 @@ export default function DepositsHistory({ deposits, walletBalance }: DepositsHis
                                                 {deposit.reference || 'N/A'}
                                             </span>
                                         </PortalTableCell>
-                                        <PortalTableCell>{deposit.method_label}</PortalTableCell>
+                                        <PortalTableCell className="min-w-[10rem]">
+                                            <DepositMethodIcon icon={deposit.method_icon} label={deposit.method_label} />
+                                        </PortalTableCell>
                                         <PortalTableCell className="text-muted-foreground text-sm whitespace-nowrap">
                                             {formatCreatedAt(deposit.created_at)}
                                         </PortalTableCell>

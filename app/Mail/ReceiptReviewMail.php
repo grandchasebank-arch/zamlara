@@ -46,6 +46,7 @@ class ReceiptReviewMail extends Mailable implements ShouldQueue
                 'message' => $copy['message'] ?? '',
                 'amount' => number_format((float) $this->receipt->amount_claimed, 2),
                 'actionUrl' => url('/receipts'),
+                'actionLabel' => 'View upgrade payment proofs',
             ],
         );
     }

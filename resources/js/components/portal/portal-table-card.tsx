@@ -7,18 +7,43 @@ interface PortalTableCardProps {
     description?: string;
     children?: React.ReactNode;
     emptyMessage?: string;
+    emptyAction?: React.ReactNode;
+    headerAction?: React.ReactNode;
     isEmpty?: boolean;
     className?: string;
 }
 
-export function PortalTableCard({ title, description, children, emptyMessage, isEmpty = false, className }: PortalTableCardProps) {
+export function PortalTableCard({
+    title,
+    description,
+    children,
+    emptyMessage,
+    emptyAction,
+    headerAction,
+    isEmpty = false,
+    className,
+}: PortalTableCardProps) {
     return (
         <Card className={cn('min-w-0 max-w-full overflow-hidden border shadow-sm', className)}>
             <CardHeader className="bg-muted/30 border-b pb-4">
-                <CardTitle className="text-base">{title}</CardTitle>
-                {description && <CardDescription>{description}</CardDescription>}
+                <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1.5">
+                        <CardTitle className="text-base">{title}</CardTitle>
+                        {description && <CardDescription>{description}</CardDescription>}
+                    </div>
+                    {headerAction && <div className="shrink-0">{headerAction}</div>}
+                </div>
             </CardHeader>
-            <CardContent className="min-w-0 p-0">{isEmpty ? <p className="text-muted-foreground p-6 text-sm">{emptyMessage}</p> : children}</CardContent>
+            <CardContent className="min-w-0 p-0">
+                {isEmpty ? (
+                    <div className="space-y-3 p-6">
+                        <p className="text-muted-foreground text-sm">{emptyMessage}</p>
+                        {emptyAction}
+                    </div>
+                ) : (
+                    children
+                )}
+            </CardContent>
         </Card>
     );
 }

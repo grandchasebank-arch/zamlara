@@ -4,6 +4,7 @@ namespace Tests\Feature\Portal;
 
 use App\Enums\UpgradeRequestStatus;
 use App\Models\AppNotification;
+use App\Models\Deposit;
 use App\Models\Member;
 use App\Models\UpgradeRequest;
 use App\Models\User;
@@ -61,12 +62,38 @@ class DashboardPageTest extends TestCase
                 ->where('unreadNotificationCount', 1)
                 ->has('featureFlags')
                 ->has('upgradeRequests')
+                ->has('recentDeposits')
                 ->has('portalTheme.colors.primary')
                 ->has('portalTheme.layout.max_width')
                 ->has('portalTheme.mobile_nav.items')
                 ->has('portalTheme.dashboard.stats')
                 ->has('portalTheme.dashboard.quick_actions')
                 ->where('portalTheme.mobile_nav.variant', 'fab')
+            );
+    }
+
+    public function test_dashboard_includes_recent_deposits(): void
+    {
+        $user = User::factory()->create();
+        $member = Member::query()->create([
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'name' => $user->name,
+            'tier' => 'Explorer',
+        ]);
+
+        Deposit::factory()->for($member)->create([
+            'amount' => 100,
+            'status' => 'confirmed',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('portal/dashboard')
+                ->has('recentDeposits', 1)
+                ->where('recentDeposits.0.amount', fn ($amount) => (float) $amount === 100.0)
             );
     }
 

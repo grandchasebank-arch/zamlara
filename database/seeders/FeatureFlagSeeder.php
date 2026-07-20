@@ -51,14 +51,14 @@ class FeatureFlagSeeder extends Seeder
                 'label' => 'Network teaser',
                 'description' => 'Home community teaser card',
                 'category' => FeatureFlagCategory::Dashboard,
-                'enabled' => true,
+                'enabled' => false,
             ],
             [
                 'key' => 'rewards_teaser',
                 'label' => 'Rewards teaser',
                 'description' => 'Home rewards progress teaser',
                 'category' => FeatureFlagCategory::Dashboard,
-                'enabled' => true,
+                'enabled' => false,
             ],
             [
                 'key' => 'floating_upgrade_cta',

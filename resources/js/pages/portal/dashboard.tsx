@@ -2,6 +2,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BalanceHero } from '@/components/portal/balance-hero';
+import { DepositMethodIcon } from '@/components/portal/deposit-method-icon';
 import {
     PortalTable,
     PortalTableCard,
@@ -15,21 +16,22 @@ import { QuickActionTile } from '@/components/portal/quick-action-tile';
 import { StatChip } from '@/components/portal/stat-chip';
 import { StatusBadge } from '@/components/portal/status-badge';
 import PortalLayout from '@/layouts/portal/portal-layout';
-import { type BreadcrumbItem, type SharedData, type UpgradeRequestRow } from '@/types';
+import { type BreadcrumbItem, type DepositRow, type SharedData, type UpgradeRequestRow } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Trophy, Users } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' }];
 
 interface DashboardProps {
     upgradeRequests: UpgradeRequestRow[];
+    recentDeposits: DepositRow[];
 }
 
 function formatMoney(value: string | number | undefined | null): string {
     return `$${Number(value ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
 }
 
-export default function Dashboard({ upgradeRequests }: DashboardProps) {
+export default function Dashboard({ upgradeRequests, recentDeposits }: DashboardProps) {
     const { member, featureFlags, unreadNotificationCount, flash, portalTheme } = usePage<SharedData>().props;
     const dashboard = portalTheme.dashboard;
     const hero = dashboard.hero;
@@ -66,12 +68,6 @@ export default function Dashboard({ upgradeRequests }: DashboardProps) {
                 {flash.error && (
                     <Alert variant="destructive">
                         <AlertDescription>{flash.error}</AlertDescription>
-                    </Alert>
-                )}
-
-                {flash.success && (
-                    <Alert>
-                        <AlertDescription>{flash.success}</AlertDescription>
                     </Alert>
                 )}
 
@@ -160,52 +156,79 @@ export default function Dashboard({ upgradeRequests }: DashboardProps) {
                     </div>
 
                     <div className="space-y-6">
-                        {member && (
-                            <div className="grid gap-4">
-                                {featureFlags.network_teaser && (
-                                    <Card className="border shadow-sm">
-                                        <CardHeader>
-                                            <CardTitle className="flex items-center gap-2 text-base">
-                                                <Users className="text-primary size-4" />
-                                                Community network
-                                            </CardTitle>
-                                            <CardDescription>Connect with members in your tier and beyond.</CardDescription>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className="text-muted-foreground text-sm">
-                                                Your {member.tier} network is growing. Explore member connections and shared opportunities.
-                                            </p>
-                                        </CardContent>
-                                    </Card>
-                                )}
-
-                                {featureFlags.rewards_teaser && (
-                                    <Card className="border shadow-sm">
-                                        <CardHeader>
-                                            <CardTitle className="flex items-center gap-2 text-base">
-                                                <Trophy className="text-primary size-4" />
-                                                Rewards progress
-                                            </CardTitle>
-                                            <CardDescription>Track milestones on your membership journey.</CardDescription>
-                                        </CardHeader>
-                                        <CardContent className="space-y-3">
-                                            <div className="bg-muted h-2 overflow-hidden rounded-full">
-                                                <div className="bg-primary h-full w-2/5 rounded-full" />
-                                            </div>
-                                            <p className="text-muted-foreground text-sm">
-                                                {member.display_level} — keep upgrading to unlock more rewards.
-                                            </p>
-                                        </CardContent>
-                                    </Card>
-                                )}
-                            </div>
-                        )}
+                        <PortalTableCard
+                            title="Recent Transactions"
+                            description="Latest wallet funding activity"
+                            headerAction={
+                                member ? (
+                                    <Button asChild variant="outline" size="sm">
+                                        <Link href="/deposits/history">See all</Link>
+                                    </Button>
+                                ) : undefined
+                            }
+                            isEmpty={member !== null && recentDeposits.length === 0}
+                            emptyMessage={member ? 'No deposits yet.' : 'Link a member profile to see deposits.'}
+                            emptyAction={
+                                member ? (
+                                    <Button asChild size="sm">
+                                        <Link href="/deposits/new">Start a deposit</Link>
+                                    </Button>
+                                ) : undefined
+                            }
+                        >
+                            {member && recentDeposits.length > 0 && (
+                                <PortalTable>
+                                    <PortalTableHeader>
+                                        <PortalTableRow>
+                                            <PortalTableHead>Method</PortalTableHead>
+                                            <PortalTableHead>Amount</PortalTableHead>
+                                            <PortalTableHead>Status</PortalTableHead>
+                                        </PortalTableRow>
+                                    </PortalTableHeader>
+                                    <TableBody>
+                                        {recentDeposits.map((deposit) => (
+                                            <PortalTableRow key={deposit.id}>
+                                                <PortalTableCell>
+                                                    <Link href={`/deposits/${deposit.id}`} className="flex min-w-0">
+                                                        <DepositMethodIcon
+                                                            icon={deposit.method_icon}
+                                                            label={deposit.method_label}
+                                                            date={deposit.created_at ? new Date(deposit.created_at).toLocaleDateString() : undefined}
+                                                        />
+                                                    </Link>
+                                                </PortalTableCell>
+                                                <PortalTableCell className="tabular-nums">
+                                                    {formatMoney(deposit.amount)}
+                                                </PortalTableCell>
+                                                <PortalTableCell>
+                                                    <StatusBadge status={deposit.status} />
+                                                </PortalTableCell>
+                                            </PortalTableRow>
+                                        ))}
+                                    </TableBody>
+                                </PortalTable>
+                            )}
+                        </PortalTableCard>
 
                         <PortalTableCard
-                            title="Recent upgrade requests"
+                            title="Recent upgrades"
                             description="Your latest tier upgrade activity"
+                            headerAction={
+                                member ? (
+                                    <Button asChild variant="outline" size="sm">
+                                        <Link href="/upgrades">See all</Link>
+                                    </Button>
+                                ) : undefined
+                            }
                             isEmpty={member !== null && upgradeRequests.length === 0}
                             emptyMessage={member ? 'No upgrade requests yet.' : 'Link a member profile to see upgrade activity.'}
+                            emptyAction={
+                                member ? (
+                                    <Button asChild size="sm" variant="outline">
+                                        <Link href="/upgrades">Request an upgrade</Link>
+                                    </Button>
+                                ) : undefined
+                            }
                         >
                             {member && upgradeRequests.length > 0 && (
                                 <PortalTable>

@@ -91,6 +91,7 @@ class Deposit extends Model
             'amount' => $this->amount,
             'method' => $this->method->value,
             'method_label' => $this->method->label(),
+            'method_icon' => $this->method->icon(),
             'reference' => $this->reference,
             'status' => $this->status->getValue(),
             'admin_note' => $this->admin_note,

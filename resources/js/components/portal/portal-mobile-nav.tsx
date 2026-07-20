@@ -32,6 +32,8 @@ function NavLink({
     return (
         <Link
             href={href}
+            prefetch="mount"
+            cacheFor="1m"
             className={cn(
                 'relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-[10px] font-medium',
                 active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
@@ -157,6 +159,8 @@ export function PortalMobileNav() {
                                 <Link
                                     key={item.key}
                                     href={href}
+                                    prefetch="mount"
+                                    cacheFor="1m"
                                     onClick={() => setMenuOpen(false)}
                                     className={cn(
                                         'flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border bg-gradient-to-br p-3 text-center',

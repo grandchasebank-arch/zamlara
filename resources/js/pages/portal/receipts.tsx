@@ -8,7 +8,9 @@ import {
     PortalTableRow,
     TableBody,
 } from '@/components/portal/portal-table-card';
+import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
 import { StatusBadge } from '@/components/portal/status-badge';
+import { UploadProgressBar } from '@/components/portal/upload-progress-bar';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,13 +20,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { type BreadcrumbItem, type ReceiptRow, type SharedData, type UploadableRequest } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Receipts', href: '/receipts' }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Upgrade proofs', href: '/receipts' }];
 
 const ACCEPTED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] as const;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -61,6 +63,7 @@ export default function Receipts({
 }: ReceiptsProps) {
     const { flash } = usePage<SharedData>().props;
     const [processing, setProcessing] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
     const form = useForm<ReceiptFormValues>({
         resolver: zodResolver(receiptFormSchema),
@@ -73,6 +76,7 @@ export default function Receipts({
 
     const onSubmit = form.handleSubmit((values) => {
         setProcessing(true);
+        setUploadProgress(0);
         router.post(
             '/receipts',
             {
@@ -83,6 +87,9 @@ export default function Receipts({
             },
             {
                 forceFormData: true,
+                onProgress: (event) => {
+                    setUploadProgress(event?.percentage ?? null);
+                },
                 onSuccess: () => {
                     form.reset({
                         upgrade_request_id: '',
@@ -99,18 +106,26 @@ export default function Receipts({
                         form.setError(key as keyof ReceiptFormValues, { message: String(message) });
                     });
                 },
-                onFinish: () => setProcessing(false),
+                onFinish: () => {
+                    setProcessing(false);
+                    setUploadProgress(null);
+                },
             },
         );
     });
 
     return (
-        <PortalLayout breadcrumbs={breadcrumbs} title="Receipts" description="Upload payment proof for your upgrade requests" page="receipts">
-            <Head title="Receipts" />
+        <PortalLayout
+            breadcrumbs={breadcrumbs}
+            title="Upgrade proofs"
+            description="Upload payment proof for your upgrade requests"
+            page="receipts"
+        >
+            <Head title="Upgrade proofs" />
 
-            {flash.success && (
-                <Alert>
-                    <AlertDescription>{flash.success}</AlertDescription>
+            {flash.error && (
+                <Alert variant="destructive">
+                    <AlertDescription>{flash.error}</AlertDescription>
                 </Alert>
             )}
 
@@ -223,9 +238,13 @@ export default function Receipts({
                                     <p className="text-destructive text-sm font-medium">{form.formState.errors.root.message}</p>
                                 )}
 
-                                <Button type="submit" disabled={processing}>
-                                    Upload receipt
-                                </Button>
+                                <UploadProgressBar percentage={uploadProgress} label="Uploading proof…" />
+
+                                <PortalSubmitButton
+                                    processing={processing}
+                                    idleLabel="Upload proof"
+                                    processingLabel="Uploading…"
+                                />
                             </form>
                         </Form>
                     )}
@@ -233,10 +252,17 @@ export default function Receipts({
             </Card>
 
             <PortalTableCard
-                title="Submitted receipts"
-                description="Your payment receipt history."
+                title="Submitted proofs"
+                description="Your upgrade payment proof history."
                 isEmpty={receipts.length === 0}
-                emptyMessage="No receipts uploaded yet."
+                emptyMessage="No upgrade proofs uploaded yet."
+                emptyAction={
+                    receiptUploadEnabled ? (
+                        <Button asChild size="sm" variant="outline">
+                            <Link href="/upgrades">Start an upgrade first</Link>
+                        </Button>
+                    ) : undefined
+                }
             >
                 <PortalTable>
                     <PortalTableHeader>
