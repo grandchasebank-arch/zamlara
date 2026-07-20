@@ -5,11 +5,13 @@ namespace App\Models;
 use App\Enums\MemberClearance;
 use App\Enums\MemberRole;
 use App\Enums\MemberStatus;
+use App\Support\AvatarStorage;
 use App\Support\MemberName;
 use Bavix\Wallet\Interfaces\Wallet;
 use Bavix\Wallet\Interfaces\WalletFloat;
 use Bavix\Wallet\Traits\HasWalletFloat;
 use Database\Factories\MemberFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +65,14 @@ class Member extends Model implements Wallet, WalletFloat
             'role' => MemberRole::class,
             'clearance' => MemberClearance::class,
         ];
+    }
+
+    protected function avatarUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => AvatarStorage::publicUrl($value),
+            set: fn (?string $value): ?string => AvatarStorage::normalizeStoredPath($value),
+        );
     }
 
     protected static function booted(): void

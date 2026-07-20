@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Models\User;
 use App\Services\AdminWalletService;
 use App\Services\NotificationService;
+use App\Support\AvatarStorage;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -22,7 +23,6 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 
 class EditMember extends EditRecord
 {
@@ -134,9 +134,9 @@ class EditMember extends EditRecord
                     ->modalHeading('Change Profile Pic')
                     ->modalSubmitActionLabel('Upload')
                     ->action(function (array $data): void {
-                        $path = $data['avatar'];
-                        $url = Storage::disk('public')->url($path);
-                        $this->getRecord()->update(['avatar_url' => $url]);
+                        $this->getRecord()->update([
+                            'avatar_url' => AvatarStorage::normalizeStoredPath($data['avatar']),
+                        ]);
                         $this->refreshRecord();
                         Notification::make()->title('Profile photo updated.')->success()->send();
                     }),
@@ -329,7 +329,11 @@ class EditMember extends EditRecord
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        return $this->normalizeAvatarUrl($data);
+        if (isset($data['avatar_url'])) {
+            $data['avatar_url'] = AvatarStorage::normalizeStoredPath($data['avatar_url']);
+        }
+
+        return $data;
     }
 
     /**
@@ -338,11 +342,8 @@ class EditMember extends EditRecord
      */
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        if (isset($data['avatar_url']) && is_string($data['avatar_url']) && str_contains($data['avatar_url'], '/storage/')) {
-            $path = parse_url($data['avatar_url'], PHP_URL_PATH);
-            if (is_string($path) && str_starts_with($path, '/storage/')) {
-                $data['avatar_url'] = substr($path, strlen('/storage/'));
-            }
+        if (isset($data['avatar_url'])) {
+            $data['avatar_url'] = AvatarStorage::normalizeStoredPath($data['avatar_url']);
         }
 
         return $data;
@@ -380,24 +381,5 @@ class EditMember extends EditRecord
             ->send();
 
         $this->refreshRecord();
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    private function normalizeAvatarUrl(array $data): array
-    {
-        if (! isset($data['avatar_url']) || ! is_string($data['avatar_url']) || $data['avatar_url'] === '') {
-            return $data;
-        }
-
-        if (str_starts_with($data['avatar_url'], 'http://') || str_starts_with($data['avatar_url'], 'https://')) {
-            return $data;
-        }
-
-        $data['avatar_url'] = Storage::disk('public')->url($data['avatar_url']);
-
-        return $data;
     }
 }

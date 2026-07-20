@@ -40,7 +40,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            // Relative URL keeps Filament/Livewire fetches on the same origin as the page
+            // (avoids localhost vs 127.0.0.1 CORS when APP_URL differs from the browser host).
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
         ],
