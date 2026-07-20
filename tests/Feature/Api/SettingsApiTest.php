@@ -21,7 +21,7 @@ class SettingsApiTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'data' => [
-                    'site_name' => 'SpaceX Member Portal',
+                    'site_name' => 'Zamlara Member Portal',
                     'maintenance_mode' => false,
                     'upgrade_enabled' => true,
                 ],

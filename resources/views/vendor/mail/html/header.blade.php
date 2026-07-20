@@ -1,11 +1,17 @@
 @props(['url'])
+@php
+    use App\Support\SiteBranding;
+
+    $logoUrl = SiteBranding::logoAbsoluteUrl();
+    $siteName = SiteBranding::name();
+@endphp
 <tr>
 <td class="header">
 <a href="{{ $url }}" style="display: inline-block;">
-@if (trim($slot) === 'Laravel')
-<img src="https://laravel.com/img/notification-logo-v2.1.png" class="logo" alt="Laravel Logo">
+@if ($logoUrl)
+<img src="{{ $logoUrl }}" class="logo" alt="{{ $siteName }}" style="width: 38px; height: 38px; object-fit: contain; background: transparent;">
 @else
-{!! $slot !!}
+<span style="font-size: 19px; font-weight: bold; color: #3d4852;">{{ $siteName }}</span>
 @endif
 </a>
 </td>

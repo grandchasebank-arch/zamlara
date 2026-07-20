@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\AvatarStorage;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Settings extends Model
@@ -38,12 +40,20 @@ class Settings extends Model
         ];
     }
 
+    protected function logoUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => AvatarStorage::publicUrl($value),
+            set: fn (?string $value): ?string => AvatarStorage::normalizeStoredPath($value),
+        );
+    }
+
     public static function current(): static
     {
         return static::query()->firstOrCreate(
             ['id' => 1],
             [
-                'site_name' => 'SpaceX Member Portal',
+                'site_name' => 'Zamlara Member Portal',
                 'maintenance_mode' => false,
                 'upgrade_enabled' => true,
             ],
@@ -58,7 +68,8 @@ class Settings extends Model
         return [
             'site_name' => $this->site_name,
             'site_tagline' => $this->site_tagline,
-            'logo_url' => $this->logo_url,
+            'logo_url' => \App\Support\SiteBranding::logoUrl(),
+            'default_icon' => \App\Support\SiteBranding::defaultIcon(),
             'company_name' => $this->company_name,
             'company_address' => $this->company_address,
             'company_phone' => $this->company_phone,

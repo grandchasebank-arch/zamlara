@@ -10,6 +10,7 @@ use App\Models\UpgradeRequest;
 use App\Observers\DepositObserver;
 use App\Observers\PaymentReceiptObserver;
 use App\Observers\UpgradeRequestObserver;
+use App\Support\SiteBranding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         Deposit::observe(DepositObserver::class);
         PaymentReceipt::observe(PaymentReceiptObserver::class);
         UpgradeRequest::observe(UpgradeRequestObserver::class);
+        UpgradeRequest::observe(UpgradeRequestObserver::class);
 
         $this->configureMailFromSettings();
 
@@ -65,6 +67,13 @@ class AppServiceProvider extends ServiceProvider
 
             if (filled($settings->mail_from_name)) {
                 Config::set('mail.from.name', $settings->mail_from_name);
+            }
+
+            if (filled($settings->mail_reply_to)) {
+                Config::set('mail.reply_to', [
+                    'address' => $settings->mail_reply_to,
+                    'name' => $settings->mail_from_name ?? SiteBranding::name(),
+                ]);
             }
         } catch (\Throwable) {
             // Database may be unavailable during early boot or migrations.

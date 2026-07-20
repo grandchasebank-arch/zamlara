@@ -15,7 +15,7 @@ class SettingsTest extends TestCase
         $settings = Settings::current();
 
         $this->assertSame(1, $settings->id);
-        $this->assertSame('SpaceX Member Portal', $settings->site_name);
+        $this->assertSame('Zamlara Member Portal', $settings->site_name);
         $this->assertDatabaseCount('settings', 1);
 
         $again = Settings::current();

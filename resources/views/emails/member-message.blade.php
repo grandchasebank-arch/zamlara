@@ -1,5 +1,5 @@
 <x-mail::message>
-# Message from {{ config('app.name') }}
+# Message from {{ \App\Support\SiteBranding::name() }}
 
 Hello **{{ $recipientName }}**,
 
@@ -10,5 +10,5 @@ Open notifications
 </x-mail::button>
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ \App\Support\SiteBranding::name() }}
 </x-mail::message>

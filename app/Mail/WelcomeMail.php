@@ -3,7 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Member;
-use App\Models\Settings;
+use App\Support\SiteBranding;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -22,7 +22,7 @@ class WelcomeMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $siteName = Settings::current()->site_name ?? config('app.name');
+        $siteName = SiteBranding::name();
 
         return new Envelope(
             subject: "Welcome to {$siteName}",
@@ -31,13 +31,11 @@ class WelcomeMail extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
-        $settings = Settings::current();
-
         return new Content(
             markdown: 'emails.welcome',
             with: [
                 'recipientName' => $this->member->name,
-                'siteName' => $settings->site_name ?? config('app.name'),
+                'siteName' => SiteBranding::name(),
                 'actionUrl' => url('/dashboard'),
             ],
         );

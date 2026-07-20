@@ -148,8 +148,22 @@ export interface PortalThemeConfig {
     };
 }
 
+export interface SiteBrandingConfig {
+    site_name: string;
+    site_tagline: string | null;
+    logo_url: string | null;
+    default_icon: string;
+    has_custom_logo: boolean;
+    company_name: string;
+    company_address: string | null;
+    company_phone: string | null;
+    company_website: string | null;
+    support_email: string | null;
+}
+
 export interface SharedData {
     name: string;
+    siteBranding: SiteBrandingConfig;
     quote: { message: string; author: string };
     auth: Auth;
     member: MemberProfile | null;

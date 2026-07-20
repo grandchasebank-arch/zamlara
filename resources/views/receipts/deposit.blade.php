@@ -67,7 +67,7 @@
 
 <table class="header">
     <tr>
-        <td class="company">{{ config('app.name') }}</td>
+        <td class="company">{{ $companyName }}</td>
         <td>
             <div class="doc-title">Deposit receipt</div>
             <div class="doc-ref">{{ $deposit->reference ?? strtoupper(substr($deposit->id, 0, 8)) }}</div>
@@ -80,7 +80,7 @@
     <tr>
         <td>
             <div class="label">From</div>
-            <div class="value">{{ config('app.name') }}</div>
+            <div class="value">{{ $companyName }}</div>
         </td>
         <td>
             <div class="label">Billed to</div>
@@ -125,7 +125,7 @@
 @endif
 
 <div class="footer">
-    This receipt confirms a funding request submitted to {{ config('app.name') }}.
+    This receipt confirms a funding request submitted to {{ $siteName }}.
     Funds are credited to your account balance once the payment is confirmed.
     Keep the receipt number <span class="mono">{{ $deposit->reference ?? $deposit->id }}</span> for any support enquiry.
 </div>

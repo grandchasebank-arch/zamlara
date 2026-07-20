@@ -31,7 +31,10 @@ class DepositReceiptPdf
     {
         $deposit->loadMissing('member');
 
-        return Pdf::loadView('receipts.deposit', ['deposit' => $deposit]);
+        return Pdf::loadView('receipts.deposit', array_merge(
+            ['deposit' => $deposit],
+            SiteBranding::toReceiptArray(),
+        ));
     }
 
     /** Generate and store the PDF; skips regenerating if the file already exists. */

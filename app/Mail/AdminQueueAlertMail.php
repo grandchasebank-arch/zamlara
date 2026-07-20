@@ -4,7 +4,7 @@ namespace App\Mail;
 
 use App\Models\Deposit;
 use App\Models\Member;
-use App\Models\Settings;
+use App\Support\SiteBranding;
 use App\Models\UpgradeRequest;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,8 +38,6 @@ class AdminQueueAlertMail extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
-        $siteName = Settings::current()->site_name ?? config('app.name');
-
         return new Content(
             markdown: 'emails.admin-queue-alert',
             with: [
@@ -48,7 +46,7 @@ class AdminQueueAlertMail extends Mailable implements ShouldQueue
                 'memberEmail' => $this->member->email,
                 'deposit' => $this->deposit,
                 'upgradeRequest' => $this->upgradeRequest,
-                'siteName' => $siteName,
+                'siteName' => SiteBranding::name(),
                 'actionUrl' => url('/admin'),
             ],
         );

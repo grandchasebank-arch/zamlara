@@ -18,5 +18,5 @@ Open Admin Panel
 If you did not expect this email, you can safely ignore it.
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ \App\Support\SiteBranding::name() }}
 </x-mail::message>

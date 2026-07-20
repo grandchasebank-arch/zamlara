@@ -16,5 +16,5 @@ Hello **{{ $recipientName }}**,
 </x-mail::button>
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ \App\Support\SiteBranding::name() }}
 </x-mail::message>

@@ -2,7 +2,7 @@ import '../css/app.css';
 
 import { FlashToaster } from '@/components/flash-toaster';
 import { Toaster } from '@/components/ui/sonner';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
@@ -12,12 +12,18 @@ declare global {
     const route: typeof routeFn;
 }
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+let siteName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => (title ? `${title} - ${siteName}` : siteName),
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
+        siteName = String(props.initialPage.props.name ?? siteName);
+
+        router.on('navigate', (event) => {
+            siteName = String(event.detail.page.props.name ?? siteName);
+        });
+
         const root = createRoot(el);
 
         root.render(

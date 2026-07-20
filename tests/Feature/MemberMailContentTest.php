@@ -10,6 +10,7 @@ use App\Mail\WelcomeMail;
 use App\Models\Deposit;
 use App\Models\Member;
 use App\Models\PaymentReceipt;
+use App\Models\Settings;
 use App\Models\UpgradeRequest;
 use App\Models\User;
 use App\Enums\PaymentReceiptStatus;
@@ -54,6 +55,21 @@ class MemberMailContentTest extends TestCase
         $this->assertStringContainsString('Go to dashboard', $html);
         $this->assertStringContainsString('/dashboard', $html);
         $this->assertStringContainsString($member->name, $html);
+        $this->assertStringContainsString('Zamlara Member Portal', $html);
+    }
+
+    public function test_member_mail_header_renders_site_logo_when_configured(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('logos/mail-logo.png', 'logo');
+
+        Settings::query()->update(['logo_url' => 'logos/mail-logo.png']);
+
+        $member = $this->member();
+        $html = (new WelcomeMail($member))->render();
+
+        $this->assertStringContainsString('mail-logo.png', $html);
+        $this->assertStringContainsString('Zamlara Member Portal', $html);
     }
 
     public function test_deposit_under_review_mail_links_to_deposit_and_shows_method_label(): void

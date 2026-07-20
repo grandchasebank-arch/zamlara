@@ -4,8 +4,10 @@ namespace App\Filament\Pages;
 
 use App\Enums\AdminNavigationGroup;
 use App\Models\Settings;
+use App\Support\AvatarStorage;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -57,7 +59,13 @@ class ManageSettings extends Page
 
     protected function fillForm(): void
     {
-        $this->form->fill($this->settings->attributesToArray());
+        $data = $this->settings->attributesToArray();
+
+        if (isset($data['logo_url'])) {
+            $data['logo_url'] = AvatarStorage::normalizeStoredPath($data['logo_url']);
+        }
+
+        $this->form->fill($data);
     }
 
     public function save(): void
@@ -66,6 +74,11 @@ class ManageSettings extends Page
             $this->beginDatabaseTransaction();
 
             $data = $this->form->getState();
+
+            if (isset($data['logo_url'])) {
+                $data['logo_url'] = AvatarStorage::normalizeStoredPath($data['logo_url']);
+            }
+
             $this->settings->update($data);
         } catch (Halt $exception) {
             $exception->shouldRollbackDatabaseTransaction() ?
@@ -104,7 +117,14 @@ class ManageSettings extends Page
                     ->schema([
                         TextInput::make('site_name')->required()->maxLength(255),
                         TextInput::make('site_tagline')->maxLength(255),
-                        TextInput::make('logo_url')->url()->maxLength(2048),
+                        FileUpload::make('logo_url')
+                            ->label('Site logo')
+                            ->image()
+                            ->disk('public')
+                            ->directory('logos')
+                            ->visibility('public')
+                            ->maxSize(5120)
+                            ->helperText('JPEG, PNG, or WebP. Max 5 MB.'),
                         TextInput::make('support_email')->email()->maxLength(255),
                         Toggle::make('maintenance_mode'),
                         Toggle::make('upgrade_enabled'),

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\AppNotification;
 use App\Services\FeatureFlagService;
 use App\Support\PortalTheme;
+use App\Support\SiteBranding;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -49,7 +50,8 @@ class HandleInertiaRequests extends Middleware
             : [];
 
         return array_merge(parent::share($request), [
-            'name' => config('app.name'),
+            'name' => SiteBranding::name(),
+            'siteBranding' => SiteBranding::toInertiaArray(),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),

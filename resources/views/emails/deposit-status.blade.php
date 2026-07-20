@@ -22,5 +22,5 @@ A PDF receipt is attached to this email for your records.
 </x-mail::button>
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ \App\Support\SiteBranding::name() }}
 </x-mail::message>

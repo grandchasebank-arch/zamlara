@@ -1,4 +1,4 @@
-import AppLogoIcon from '@/components/app-logo-icon';
+import { SiteBrandMark } from '@/components/site-brand-mark';
 import { CopyableValue } from '@/components/portal/copyable-value';
 import { PaymentTimeline } from '@/components/portal/payment-timeline';
 import { PortalIcon } from '@/components/portal/portal-icon';
@@ -21,7 +21,8 @@ interface DepositsReceiptProps {
 const PENDING_STATUSES = ['pending', 'under_review'];
 
 export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
-    const { flash, member, name: companyName } = usePage<SharedData>().props;
+    const { flash, member, siteBranding } = usePage<SharedData>().props;
+    const fromName = siteBranding?.company_name ?? siteBranding?.site_name ?? '—';
     const receiptRef = useRef<HTMLDivElement>(null);
     const [exporting, setExporting] = useState(false);
 
@@ -113,8 +114,11 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                         >
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="flex min-w-0 items-center gap-3">
-                                    <AppLogoIcon className="text-primary size-9 shrink-0 fill-current" />
-                                    <p className="truncate text-lg font-semibold">{companyName}</p>
+                                    <SiteBrandMark
+                                        showName
+                                        logoClassName="size-9"
+                                        nameClassName="truncate text-lg font-semibold"
+                                    />
                                 </div>
                                 <div className="space-y-1 sm:text-right">
                                     <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
@@ -130,7 +134,7 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                                     <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                                         From
                                     </p>
-                                    <p className="text-sm font-medium">{companyName}</p>
+                                    <p className="text-sm font-medium">{fromName}</p>
                                 </div>
                                 <div className="min-w-0 space-y-1">
                                     <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
@@ -178,7 +182,7 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                             )}
 
                             <p className="text-muted-foreground border-t pt-4 text-xs leading-relaxed">
-                                This receipt confirms a funding request submitted to {companyName}. Funds are credited
+                                This receipt confirms a funding request submitted to {fromName}. Funds are credited
                                 to your account balance once the payment is confirmed. Keep the receipt number{' '}
                                 <span className="font-mono">{receiptNumber}</span> for any support enquiry.
                             </p>

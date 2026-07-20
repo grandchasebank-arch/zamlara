@@ -22,6 +22,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use App\Support\SiteBranding;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -36,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('20rem')
             ->maxContentWidth(Width::Full)
-            ->brandName(config('app.name').' Admin')
+            ->brandName(fn (): string => SiteBranding::name().' Admin')
             ->colors([
                 'primary' => Color::Amber,
             ])
