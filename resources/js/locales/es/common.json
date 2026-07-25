@@ -7,8 +7,8 @@
   },
   "settings": {
     "title": "Configuración",
-    "description": "Administra tu perfil y la configuración de la cuenta",
-    "profile": "Perfil",
+    "description": "Contraseña, correo y apariencia de la app",
+    "profile": "Correo y nombre",
     "password": "Contraseña",
     "appearance": "Apariencia"
   },

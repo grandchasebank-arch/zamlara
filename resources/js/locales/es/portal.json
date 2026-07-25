@@ -3,13 +3,17 @@
     "home": "Inicio",
     "deposits": "Depósitos",
     "profile": "Perfil",
+    "account": "Cuenta",
     "notifications": "Notificaciones",
     "upgrades": "Mejoras",
     "receipts": "Comprobantes de mejora",
-    "settings": "Configuración de cuenta",
+    "settings": "Configuración",
     "mobile": "Navegación móvil",
     "menu": "Menú",
-    "openMenu": "Abrir menú"
+    "openMenu": "Abrir menú",
+    "backToAccount": "Cuenta",
+    "backToDeposits": "Depósitos",
+    "backToNewDeposit": "Cambiar método o monto"
   },
   "pages": {
     "dashboard": "Panel",
@@ -20,6 +24,8 @@
     "receipts": "Comprobantes de mejora",
     "notifications": "Notificaciones",
     "profile": "Perfil",
+    "account": "Cuenta",
+    "accountDescription": "Perfil, seguridad y preferencias",
     "depositHistory": "Historial de depósitos",
     "depositReceipt": "Recibo de depósito"
   }

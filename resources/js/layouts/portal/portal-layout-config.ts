@@ -7,7 +7,7 @@ export const PORTAL_LAYOUT_DEFAULTS: PortalThemeLayout = {
     max_width_class: 'max-w-[88rem]',
     sidebar_width: '16rem',
     content_padding: '1.5rem',
-    mobile_nav_clearance: '7.5rem',
+    mobile_nav_clearance: '5rem',
     card_radius: '0.75rem',
     default_page_max_width: '7xl',
     pages: {
@@ -17,6 +17,7 @@ export const PORTAL_LAYOUT_DEFAULTS: PortalThemeLayout = {
         upgrades: '4xl',
         receipts: '4xl',
         profile: '4xl',
+        account: '4xl',
         settings: '4xl',
     },
 };

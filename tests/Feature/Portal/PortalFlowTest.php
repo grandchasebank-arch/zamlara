@@ -98,7 +98,7 @@ class PortalFlowTest extends TestCase
             'member_note' => 'Smoke test payment',
         ])->assertRedirect(route('portal.receipts'));
 
-        AppNotification::query()->create([
+        $notification = AppNotification::query()->create([
             'member_id' => $member->id,
             'type' => 'system',
             'title' => 'Smoke',
@@ -107,16 +107,16 @@ class PortalFlowTest extends TestCase
             'created_at' => now(),
         ]);
 
-        $notification = AppNotification::query()->where('member_id', $member->id)->first();
-
-        $this->get('/notifications')
+        $this->getJson('/notifications')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('portal/notifications')->has('notifications'));
+            ->assertJsonFragment(['title' => 'Smoke']);
 
-        $this->patch("/notifications/{$notification->id}")
-            ->assertRedirect(route('portal.notifications'));
+        $this->patchJson("/notifications/{$notification->id}")
+            ->assertOk()
+            ->assertJson(['ok' => true]);
 
-        $this->patch('/notifications/read-all')
-            ->assertRedirect(route('portal.notifications'));
+        $this->patchJson('/notifications/read-all')
+            ->assertOk()
+            ->assertJson(['ok' => true]);
     }
 }

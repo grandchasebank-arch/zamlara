@@ -3,13 +3,17 @@
     "home": "Home",
     "deposits": "Deposits",
     "profile": "Profile",
+    "account": "Account",
     "notifications": "Notifications",
     "upgrades": "Upgrades",
     "receipts": "Upgrade proofs",
-    "settings": "Account settings",
+    "settings": "Settings",
     "mobile": "Mobile navigation",
     "menu": "Menu",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "backToAccount": "Account",
+    "backToDeposits": "Deposits",
+    "backToNewDeposit": "Change method or amount"
   },
   "pages": {
     "dashboard": "Dashboard",
@@ -20,6 +24,8 @@
     "receipts": "Upgrade proofs",
     "notifications": "Notifications",
     "profile": "Profile",
+    "account": "Account",
+    "accountDescription": "Profile, security, and preferences",
     "depositHistory": "Deposit history",
     "depositReceipt": "Deposit receipt"
   }

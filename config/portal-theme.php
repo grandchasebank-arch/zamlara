@@ -40,7 +40,7 @@ return [
         'max_width_class' => env('PORTAL_THEME_MAX_WIDTH_CLASS', 'max-w-[88rem]'),
         'sidebar_width' => env('PORTAL_THEME_SIDEBAR_WIDTH', '16rem'),
         'content_padding' => env('PORTAL_THEME_CONTENT_PADDING', '1.5rem'),
-        'mobile_nav_clearance' => env('PORTAL_THEME_MOBILE_NAV_CLEARANCE', '7.5rem'),
+        'mobile_nav_clearance' => env('PORTAL_THEME_MOBILE_NAV_CLEARANCE', '5rem'),
         'card_radius' => env('PORTAL_THEME_CARD_RADIUS', '0.75rem'),
         'default_page_max_width' => env('PORTAL_THEME_DEFAULT_PAGE_MAX_WIDTH', '7xl'),
         /*
@@ -54,17 +54,18 @@ return [
             'upgrades' => env('PORTAL_THEME_PAGE_UPGRADES_MAX', '4xl'),
             'receipts' => env('PORTAL_THEME_PAGE_RECEIPTS_MAX', '4xl'),
             'profile' => env('PORTAL_THEME_PAGE_PROFILE_MAX', '4xl'),
+            'account' => env('PORTAL_THEME_PAGE_ACCOUNT_MAX', '4xl'),
             'settings' => env('PORTAL_THEME_PAGE_SETTINGS_MAX', '4xl'),
         ],
     ],
 
     'mobile_nav' => [
-        'variant' => env('PORTAL_THEME_MOBILE_NAV_VARIANT', 'fab'),
+        'variant' => env('PORTAL_THEME_MOBILE_NAV_VARIANT', 'flat'),
         'fab_icon' => env('PORTAL_THEME_MOBILE_FAB_ICON', 'grid'),
         /*
          | Inertia page components where the mobile bottom bar is shown.
-         | Detail / focused flows (receipt, payment, settings forms) stay off
-         | so the document or task can use the full viewport — tab-bar pattern.
+         | Detail / focused flows (receipt, payment, settings forms, profile edit)
+         | stay off so the document or task can use the full viewport — tab-bar pattern.
          */
         'visible_on_components' => [
             'portal/dashboard',
@@ -72,8 +73,7 @@ return [
             'portal/deposits-history',
             'portal/upgrades',
             'portal/receipts',
-            'portal/profile',
-            'portal/notifications',
+            'portal/account',
         ],
         'items' => [
             [
@@ -81,30 +81,12 @@ return [
                 'title' => 'Home',
                 'url' => '/dashboard',
                 'icon' => 'layout-grid',
-                'placement' => 'bar-left',
             ],
             [
                 'key' => 'deposits',
                 'title' => 'Deposits',
                 'url' => '/deposits',
                 'icon' => 'wallet',
-                'placement' => 'bar-left',
-                'requires_member' => true,
-            ],
-            [
-                'key' => 'profile',
-                'title' => 'Profile',
-                'url' => '/profile',
-                'icon' => 'user',
-                'placement' => 'bar-right',
-                'requires_member' => true,
-            ],
-            [
-                'key' => 'notifications',
-                'title' => 'Notifications',
-                'url' => '/notifications',
-                'icon' => 'bell',
-                'placement' => 'bar-right',
                 'requires_member' => true,
             ],
             [
@@ -112,27 +94,13 @@ return [
                 'title' => 'Upgrades',
                 'url' => '/upgrades',
                 'icon' => 'arrow-up-right',
-                'placement' => 'menu',
-                'tone' => 'green',
                 'requires_member' => true,
             ],
             [
-                'key' => 'receipts',
-                'title' => 'Upgrade proofs',
-                'url' => '/receipts',
-                'icon' => 'file-up',
-                'placement' => 'menu',
-                'tone' => 'purple',
-                'requires_member' => true,
-                'feature_flag' => 'receipt_upload',
-            ],
-            [
-                'key' => 'settings',
-                'title' => 'Account settings',
-                'url' => '/settings/profile',
-                'icon' => 'settings',
-                'placement' => 'menu',
-                'tone' => 'gray',
+                'key' => 'account',
+                'title' => 'Account',
+                'url' => '/account',
+                'icon' => 'user',
             ],
         ],
     ],

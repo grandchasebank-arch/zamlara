@@ -22,6 +22,7 @@ class FeatureFlagService
         'network_teaser',
         'rewards_teaser',
         'floating_upgrade_cta',
+        'account_close_request',
     ];
 
     public function isEnabled(string $key, ?Member $member = null): bool

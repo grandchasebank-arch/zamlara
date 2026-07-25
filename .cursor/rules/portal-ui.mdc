@@ -36,6 +36,8 @@ Portal pages must not cause page-level horizontal scroll on small screens (espec
 
 ## Mobile bottom bar (focused views)
 
-Show the portal mobile bottom bar only on primary destinations listed in `config/portal-theme.php` → `mobile_nav.visible_on_components` (dashboard, deposits list/history, upgrades, receipts, profile, notifications).
+Show the portal mobile bottom bar only on primary destinations listed in `config/portal-theme.php` → `mobile_nav.visible_on_components` (dashboard, deposits list/history, upgrades, receipts, account).
 
-Hide it on focused / detail flows (deposit receipt, payment step, new-deposit form, settings pages) so the task or document uses the full viewport — standard SPA tab-bar pattern. When adding a new portal page, decide explicitly: list it in `visible_on_components` or leave it focused (bar hidden).
+Hide it on focused / detail flows (deposit receipt, payment step, new-deposit form, profile edit, settings pages) so the task or document uses the full viewport — standard SPA tab-bar pattern. When adding a new portal page, decide explicitly: list it in `visible_on_components` or leave it focused (bar hidden).
+
+**Focused pages must have a back link.** Pass `back={{ href, label }}` on `PortalLayout` (or `PortalPageHeader`) so the control sits top-left and the title is centered. Never leave a focused screen with only browser-back as the escape.

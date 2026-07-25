@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData, type UpgradeRequestRow } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Info, Sparkles, Wallet } from 'lucide-react';
+import { ArrowUpRight, Info, LoaderCircle, Sparkles, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -56,6 +56,7 @@ function formatMoney(value: number): string {
 export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabled, walletBalance }: UpgradesProps) {
     const { member, flash } = usePage<SharedData>().props;
     const [processing, setProcessing] = useState(false);
+    const [cancellingId, setCancellingId] = useState<string | null>(null);
 
     const form = useForm<UpgradeFormValues>({
         resolver: zodResolver(upgradeFormSchema),
@@ -87,7 +88,10 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
     });
 
     const cancelRequest = (id: string) => {
-        router.delete(`/upgrades/${id}`);
+        setCancellingId(id);
+        router.delete(`/upgrades/${id}`, {
+            onFinish: () => setCancellingId(null),
+        });
     };
 
     const heroDescription = member ? `Current tier: ${member.tier}` : undefined;
@@ -232,8 +236,20 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                                                         </Button>
                                                     )}
                                                     {request.can_cancel && (
-                                                        <Button variant="outline" size="sm" onClick={() => cancelRequest(request.id)}>
-                                                            Cancel
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            disabled={cancellingId === request.id}
+                                                            onClick={() => cancelRequest(request.id)}
+                                                        >
+                                                            {cancellingId === request.id ? (
+                                                                <>
+                                                                    <LoaderCircle className="size-4 animate-spin" />
+                                                                    Cancelling…
+                                                                </>
+                                                            ) : (
+                                                                'Cancel'
+                                                            )}
                                                         </Button>
                                                     )}
                                                 </div>
@@ -261,8 +277,21 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                                         </Button>
                                     )}
                                     {request.can_cancel && (
-                                        <Button variant="outline" size="sm" className="w-full" onClick={() => cancelRequest(request.id)}>
-                                            Cancel
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="w-full"
+                                            disabled={cancellingId === request.id}
+                                            onClick={() => cancelRequest(request.id)}
+                                        >
+                                            {cancellingId === request.id ? (
+                                                <>
+                                                    <LoaderCircle className="size-4 animate-spin" />
+                                                    Cancelling…
+                                                </>
+                                            ) : (
+                                                'Cancel'
+                                            )}
                                         </Button>
                                     )}
                                 </div>

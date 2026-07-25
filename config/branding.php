@@ -7,8 +7,9 @@ return [
     | Default brand mark
     |--------------------------------------------------------------------------
     |
-    | Used when Settings has no uploaded logo_url. Iconify name drives the
-    | portal UI; the public SVG path is used for mail, PDF, and <img> tags.
+    | Used when Settings has no uploaded logo_url. The public SVG path is the
+    | single source for portal UI, mail, PDF, boot loader, and <img> tags.
+    | Replace public/branding/default-mark.svg to change the default logo.
     |
     */
 

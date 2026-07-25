@@ -17,13 +17,13 @@ const handleSystemThemeChange = () => {
     applyTheme(currentAppearance || 'system');
 };
 
+/** Ref-count so multiple useAppearance() callers share one listener. */
+let systemThemeListenerCount = 0;
+
 export function initializeTheme() {
     const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'system';
 
     applyTheme(savedAppearance);
-
-    // Add the event listener for system theme changes...
-    mediaQuery.addEventListener('change', handleSystemThemeChange);
 }
 
 export function useAppearance() {
@@ -39,7 +39,17 @@ export function useAppearance() {
         const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
         updateAppearance(savedAppearance || 'system');
 
-        return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
+        if (systemThemeListenerCount === 0) {
+            mediaQuery.addEventListener('change', handleSystemThemeChange);
+        }
+        systemThemeListenerCount += 1;
+
+        return () => {
+            systemThemeListenerCount = Math.max(0, systemThemeListenerCount - 1);
+            if (systemThemeListenerCount === 0) {
+                mediaQuery.removeEventListener('change', handleSystemThemeChange);
+            }
+        };
     }, []);
 
     return { appearance, updateAppearance };

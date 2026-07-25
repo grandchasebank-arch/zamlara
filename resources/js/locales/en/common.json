@@ -7,8 +7,8 @@
   },
   "settings": {
     "title": "Settings",
-    "description": "Manage your profile and account settings",
-    "profile": "Profile",
+    "description": "Password, email, and how the app looks",
+    "profile": "Email & name",
     "password": "Password",
     "appearance": "Appearance"
   },

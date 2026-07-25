@@ -2,14 +2,13 @@ import { FormField } from '@/components/portal/form-field';
 import { PortalIcon } from '@/components/portal/portal-icon';
 import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
 import { SelectableCard } from '@/components/portal/selectable-card';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type PaymentMethodOption, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import { useState, type FormEvent } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -30,6 +29,7 @@ export default function DepositsNew({
     prefillAmount,
     walletBalance,
 }: DepositsNewProps) {
+    const { t } = useTranslation('portal');
     const { errors } = usePage<SharedData>().props;
     const [method, setMethod] = useState('');
     const [amount, setAmount] = useState(prefillAmount ?? '');
@@ -56,17 +56,11 @@ export default function DepositsNew({
             title="New deposit"
             description="Choose a payment method and amount"
             page="deposits"
+            back={{ href: '/deposits', label: t('nav.backToDeposits') }}
         >
             <Head title="New deposit" />
 
             <div className="space-y-6">
-                <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
-                    <Link href="/deposits">
-                        <ArrowLeft className="size-4" />
-                        Back to deposits
-                    </Link>
-                </Button>
-
                 <Card className="border shadow-sm">
                     <CardHeader>
                         <CardTitle>Start a deposit</CardTitle>

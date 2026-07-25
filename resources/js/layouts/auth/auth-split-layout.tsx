@@ -17,9 +17,9 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                 <div className="absolute inset-0 bg-zinc-900" />
                 <Link href={route('home')} className="relative z-20 flex items-center text-lg font-medium">
                     <SiteBrandMark
-                        nameClassName="text-lg font-medium text-white"
-                        logoClassName="text-white"
-                        iconSize={38}
+                        showName={false}
+                        logoClassName="invert"
+                        iconSize={28}
                     />
                 </Link>
                 {quote && (
@@ -34,7 +34,7 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
             <div className="w-full lg:p-8">
                 <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
                     <Link href={route('home')} className="relative z-20 flex items-center justify-center lg:hidden">
-                        <SiteBrandMark showName={false} iconSize={38} />
+                        <SiteBrandMark showName={false} iconSize={28} logoClassName="max-w-[12rem]" />
                     </Link>
                     <div className="flex flex-col items-start gap-2 text-left sm:items-center sm:text-center">
                         <h1 className="text-xl font-medium">{title}</h1>

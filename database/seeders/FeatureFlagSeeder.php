@@ -68,6 +68,13 @@ class FeatureFlagSeeder extends Seeder
                 'enabled' => true,
             ],
             [
+                'key' => 'account_close_request',
+                'label' => 'Account close request',
+                'description' => 'Let members send a close-account request with a note to administrators (does not delete the account)',
+                'category' => FeatureFlagCategory::Dashboard,
+                'enabled' => true,
+            ],
+            [
                 'key' => 'receipt_review_inbox',
                 'label' => 'Receipt review inbox',
                 'description' => 'Admin flat receipt review queue',

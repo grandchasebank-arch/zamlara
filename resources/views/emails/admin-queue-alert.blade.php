@@ -1,8 +1,12 @@
 <x-mail::message>
 # @if ($alertType === 'deposit_submitted')
 New deposit awaiting review
-@else
+@elseif ($alertType === 'upgrade_requested')
 New upgrade request awaiting review
+@elseif ($alertType === 'account_close_requested')
+Account close request awaiting review
+@else
+New item awaiting review
 @endif
 
 A member action needs admin attention on **{{ $siteName }}**.
@@ -24,6 +28,10 @@ A member action needs admin attention on **{{ $siteName }}**.
 **From tier:** {{ $upgradeRequest->from_tier }}
 
 **To tier:** {{ $upgradeRequest->to_tier }}
+@endif
+
+@if ($alertType === 'account_close_requested' && filled($note))
+**Member note:** {{ $note }}
 @endif
 </x-mail::panel>
 

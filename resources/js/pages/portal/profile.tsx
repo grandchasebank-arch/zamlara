@@ -15,9 +15,13 @@ import PortalLayout from '@/layouts/portal/portal-layout';
 import { type BreadcrumbItem, type MemberProfile, type SharedData } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { Camera, Info, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Profile', href: '/profile' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Account', href: '/account' },
+    { title: 'Profile', href: '/profile' },
+];
 
 type ProfileFormData = {
     first_name: string;
@@ -46,6 +50,7 @@ function initialsFromName(name: string): string {
 }
 
 export default function Profile() {
+    const { t } = useTranslation('portal');
     const { member, flash, featureFlags } = usePage<SharedData>().props;
     const fileRef = useRef<HTMLInputElement>(null);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -92,7 +97,13 @@ export default function Profile() {
     const avatarSrc = avatarPreview ?? member?.avatar_url ?? undefined;
 
     return (
-        <PortalLayout breadcrumbs={breadcrumbs} title="Profile" description="Manage your portal profile" page="profile">
+        <PortalLayout
+            breadcrumbs={breadcrumbs}
+            title="Profile"
+            description="Manage your portal profile"
+            page="profile"
+            back={{ href: '/account', label: t('nav.backToAccount') }}
+        >
             <Head title="Profile" />
 
             {flash.error && (

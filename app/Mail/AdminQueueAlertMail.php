@@ -4,8 +4,8 @@ namespace App\Mail;
 
 use App\Models\Deposit;
 use App\Models\Member;
-use App\Support\SiteBranding;
 use App\Models\UpgradeRequest;
+use App\Support\SiteBranding;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -23,6 +23,7 @@ class AdminQueueAlertMail extends Mailable implements ShouldQueue
         public Member $member,
         public ?Deposit $deposit = null,
         public ?UpgradeRequest $upgradeRequest = null,
+        public ?string $note = null,
     ) {}
 
     public function envelope(): Envelope
@@ -30,6 +31,7 @@ class AdminQueueAlertMail extends Mailable implements ShouldQueue
         $subject = match ($this->alertType) {
             'deposit_submitted' => 'New deposit awaiting review',
             'upgrade_requested' => 'New upgrade request awaiting review',
+            'account_close_requested' => 'Account close request awaiting review',
             default => 'New item awaiting review',
         };
 
@@ -46,6 +48,7 @@ class AdminQueueAlertMail extends Mailable implements ShouldQueue
                 'memberEmail' => $this->member->email,
                 'deposit' => $this->deposit,
                 'upgradeRequest' => $this->upgradeRequest,
+                'note' => $this->note,
                 'siteName' => SiteBranding::name(),
                 'actionUrl' => url('/admin'),
             ],

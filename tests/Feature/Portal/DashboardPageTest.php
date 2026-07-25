@@ -68,7 +68,7 @@ class DashboardPageTest extends TestCase
                 ->has('portalTheme.mobile_nav.items')
                 ->has('portalTheme.dashboard.stats')
                 ->has('portalTheme.dashboard.quick_actions')
-                ->where('portalTheme.mobile_nav.variant', 'fab')
+                ->where('portalTheme.mobile_nav.variant', 'flat')
             );
     }
 

@@ -16,7 +16,7 @@ export default function AuthCardLayout({
         <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
             <div className="flex w-full max-w-md flex-col gap-6">
                 <Link href={route('home')} className="flex items-center gap-2 self-center font-medium">
-                    <SiteBrandMark showName={false} iconSize={38} />
+                    <SiteBrandMark showName={false} iconSize={28} logoClassName="max-w-[12rem]" />
                 </Link>
 
                 <div className="flex flex-col gap-6">

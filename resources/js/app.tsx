@@ -15,6 +15,7 @@ declare global {
 }
 
 let siteName = import.meta.env.VITE_APP_NAME || 'Laravel';
+let navigateSubscribed = false;
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${siteName}` : siteName),
@@ -22,9 +23,12 @@ createInertiaApp({
     setup({ el, App, props }) {
         siteName = String(props.initialPage.props.name ?? siteName);
 
-        router.on('navigate', (event) => {
-            siteName = String(event.detail.page.props.name ?? siteName);
-        });
+        if (!navigateSubscribed) {
+            navigateSubscribed = true;
+            router.on('navigate', (event) => {
+                siteName = String(event.detail.page.props.name ?? siteName);
+            });
+        }
 
         const root = createRoot(el);
 

@@ -8,21 +8,21 @@ interface SiteBrandMarkProps {
     nameClassName?: string;
     logoClassName?: string;
     className?: string;
-    /** Square edge length in px for the default mark (default 38). */
+    /** Height in px for the brand mark (wordmark uses height; custom uploads stay square). */
     iconSize?: number;
 }
 
 /**
  * Brand mark from site settings.
  * Custom uploads render as images; otherwise the packaged default SVG
- * (config/branding.php) renders at iconSize×iconSize with currentColor.
+ * (config/branding.php → public/branding/default-mark.svg).
  */
 export function SiteBrandMark({
     showName = true,
     nameClassName,
     logoClassName,
     className,
-    iconSize = 38,
+    iconSize = 24,
 }: SiteBrandMarkProps) {
     const { name, siteBranding } = usePage<SharedData>().props;
     const siteName = siteBranding?.site_name ?? name;

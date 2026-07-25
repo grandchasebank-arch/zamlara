@@ -10,7 +10,7 @@ class EnsurePortalMember
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->member === null && ! $request->routeIs('dashboard')) {
+        if ($request->user()?->member === null && ! $request->routeIs(['dashboard', 'portal.account'])) {
             return redirect()
                 ->route('dashboard')
                 ->with('error', 'No member profile linked to this account.');

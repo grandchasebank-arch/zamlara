@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DepositProofController;
 use App\Http\Controllers\Admin\UserImpersonationController;
+use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\DepositController;
 use App\Http\Controllers\Portal\NotificationController;
@@ -75,6 +76,7 @@ Route::middleware('auth:admin')->group(function () {
 
 Route::middleware(['auth', 'portal.member'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('account', [AccountController::class, 'index'])->name('portal.account');
     Route::get('profile', [ProfileController::class, 'edit'])->name('portal.profile');
     Route::patch('profile', [ProfileController::class, 'update'])->name('portal.profile.update');
     Route::get('deposits', [DepositController::class, 'index'])->name('portal.deposits');

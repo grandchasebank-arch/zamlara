@@ -22,7 +22,7 @@ class NotificationsPageTest extends TestCase
         $this->seed([TierSeeder::class, FeatureFlagSeeder::class, SettingsSeeder::class]);
     }
 
-    public function test_notifications_page_renders_member_notifications(): void
+    public function test_notifications_json_returns_member_notifications(): void
     {
         [$user, $member] = $this->createPortalUser();
 
@@ -36,13 +36,19 @@ class NotificationsPageTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get('/notifications')
+            ->getJson('/notifications')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('portal/notifications')
-                ->has('notifications', 1)
-                ->where('notifications.0.title', 'Hello')
-            );
+            ->assertJsonPath('notifications.0.title', 'Hello')
+            ->assertJsonCount(1, 'notifications');
+    }
+
+    public function test_notifications_browser_visit_redirects_to_dashboard(): void
+    {
+        [$user] = $this->createPortalUser();
+
+        $this->actingAs($user)
+            ->get('/notifications')
+            ->assertRedirect(route('dashboard'));
     }
 
     public function test_member_can_mark_notification_read_and_read_all(): void
@@ -68,8 +74,9 @@ class NotificationsPageTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->patch("/notifications/{$first->id}")
-            ->assertRedirect(route('portal.notifications'));
+            ->patchJson("/notifications/{$first->id}")
+            ->assertOk()
+            ->assertJson(['ok' => true]);
 
         $this->assertDatabaseHas('app_notifications', [
             'id' => $first->id,
@@ -77,9 +84,9 @@ class NotificationsPageTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->patch('/notifications/read-all')
-            ->assertRedirect(route('portal.notifications'))
-            ->assertSessionHas('success');
+            ->patchJson('/notifications/read-all')
+            ->assertOk()
+            ->assertJson(['ok' => true]);
 
         $this->assertSame(
             0,

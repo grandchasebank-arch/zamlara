@@ -38,4 +38,17 @@ class PortalMemberMiddlewareTest extends TestCase
             ->get('/profile')
             ->assertRedirect(route('dashboard'));
     }
+
+    public function test_account_hub_is_accessible_without_linked_member(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/account')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('portal/account')
+                ->has('links')
+            );
+    }
 }

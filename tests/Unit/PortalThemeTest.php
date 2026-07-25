@@ -63,13 +63,17 @@ class PortalThemeTest extends TestCase
         $this->assertTrue($receiptKeysWithFlag->contains('receipts'));
     }
 
-    public function test_inertia_array_without_member_keeps_home_and_settings_in_nav(): void
+    public function test_inertia_array_without_member_keeps_home_and_account_in_nav(): void
     {
         $theme = PortalTheme::toInertiaArray(null, []);
 
-        $this->assertSame(['home', 'settings'], collect($theme['mobile_nav']['items'])->pluck('key')->all());
+        $this->assertSame(['home', 'account'], collect($theme['mobile_nav']['items'])->pluck('key')->all());
         $this->assertContains('portal/dashboard', $theme['mobile_nav']['visible_on_components']);
+        $this->assertContains('portal/account', $theme['mobile_nav']['visible_on_components']);
         $this->assertNotContains('portal/deposits-receipt', $theme['mobile_nav']['visible_on_components']);
+        $this->assertNotContains('portal/notifications', $theme['mobile_nav']['visible_on_components']);
+        $this->assertNotContains('portal/profile', $theme['mobile_nav']['visible_on_components']);
+        $this->assertSame('flat', $theme['mobile_nav']['variant']);
         $this->assertSame([], $theme['dashboard']['quick_actions']);
         $this->assertSame('4xl', $theme['layout']['pages']['upgrades']);
         $this->assertSame('8xl', $theme['layout']['pages']['dashboard']);

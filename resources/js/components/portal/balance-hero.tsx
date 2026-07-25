@@ -39,11 +39,16 @@ export function BalanceHero({
         >
             <div className="relative z-10 space-y-6 p-6">
                 <div className="flex items-start justify-between gap-4">
-                    <div>
+                    <div className="min-w-0">
                         <p className="text-primary-foreground/80 text-sm">{greeting}</p>
                         {memberName && <h2 className="text-xl font-semibold tracking-tight">{memberName}</h2>}
                     </div>
-                    {status && <StatusBadge status={status} />}
+                    {status && (
+                        <StatusBadge
+                            status={status}
+                            className="bg-primary-foreground/15 text-primary-foreground"
+                        />
+                    )}
                 </div>
 
                 <div className="space-y-2">
@@ -70,7 +75,11 @@ export function BalanceHero({
                     <Button asChild variant="secondary" className="bg-card text-primary hover:bg-card/90">
                         <Link href={primaryCta.href}>{primaryCta.label}</Link>
                     </Button>
-                    <Button asChild variant="ghost" className="bg-primary/40 text-primary-foreground hover:bg-primary/50 hover:text-primary-foreground">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="bg-primary/40 text-primary-foreground hover:bg-primary/50 hover:text-primary-foreground"
+                    >
                         <Link href={secondaryCta.href}>{secondaryCta.label}</Link>
                     </Button>
                 </div>

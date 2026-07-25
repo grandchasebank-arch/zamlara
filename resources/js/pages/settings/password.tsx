@@ -6,6 +6,7 @@ import { Transition } from '@headlessui/react';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef } from 'react';
 
+import { CloseAccountRequest } from '@/components/close-account-request';
 import HeadingSmall from '@/components/heading-small';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,7 +19,14 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Password() {
+interface PasswordProps {
+    accountCloseRequest: {
+        enabled: boolean;
+        pending: boolean;
+    };
+}
+
+export default function Password({ accountCloseRequest }: PasswordProps) {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -50,7 +58,7 @@ export default function Password() {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Profile settings" />
+            <Head title="Password" />
 
             <SettingsLayout>
                 <div className="space-y-6">
@@ -122,6 +130,8 @@ export default function Password() {
                         </div>
                     </form>
                 </div>
+
+                <CloseAccountRequest enabled={accountCloseRequest.enabled} pending={accountCloseRequest.pending} />
             </SettingsLayout>
         </AppLayout>
     );

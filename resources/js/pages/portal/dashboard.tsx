@@ -56,12 +56,7 @@ export default function Dashboard({ upgradeRequests, recentDeposits }: Dashboard
     };
 
     return (
-        <PortalLayout
-            breadcrumbs={breadcrumbs}
-            title="Dashboard"
-            description={member ? `${hero.greeting_prefix} — ${member.tier} member` : 'Your membership overview and recent activity'}
-            page="dashboard"
-        >
+        <PortalLayout breadcrumbs={breadcrumbs} page="dashboard">
             <Head title="Dashboard" />
 
             <div className="space-y-6">

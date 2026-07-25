@@ -10,8 +10,9 @@ import { useInertiaPoll } from '@/hooks/use-inertia-poll';
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { downloadElementAsPng } from '@/lib/download-element';
 import { type BreadcrumbItem, type DepositRow, type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Download, FileImage, Loader2 } from 'lucide-react';
+import { Head, usePage } from '@inertiajs/react';
+import { Download, FileImage, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useMemo, useRef, useState } from 'react';
 
 interface DepositsReceiptProps {
@@ -21,6 +22,7 @@ interface DepositsReceiptProps {
 const PENDING_STATUSES = ['pending', 'under_review'];
 
 export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
+    const { t } = useTranslation('portal');
     const { flash, member, siteBranding } = usePage<SharedData>().props;
     const fromName = siteBranding?.company_name ?? siteBranding?.site_name ?? '—';
     const receiptRef = useRef<HTMLDivElement>(null);
@@ -78,6 +80,7 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
             title="Deposit receipt"
             description="Proof of your funding request"
             page="deposits"
+            back={{ href: '/deposits/history', label: t('nav.backToDeposits') }}
         >
             <Head title="Deposit receipt" />
 
@@ -87,15 +90,6 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                         <AlertDescription>{flash.error}</AlertDescription>
                     </Alert>
                 )}
-
-                <div className="flex flex-wrap gap-2">
-                    <Button variant="ghost" size="sm" asChild className="-ml-2">
-                        <Link href="/deposits/history">
-                            <ArrowLeft className="size-4" />
-                            All deposits
-                        </Link>
-                    </Button>
-                </div>
 
                 <Card className="min-w-0 gap-0 overflow-hidden border py-0 shadow-sm">
                     <div className="bg-primary h-1.5 w-full" aria-hidden />
@@ -115,9 +109,9 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="flex min-w-0 items-center gap-3">
                                     <SiteBrandMark
-                                        showName
-                                        logoClassName="size-9"
-                                        nameClassName="truncate text-lg font-semibold"
+                                        showName={false}
+                                        iconSize={22}
+                                        logoClassName="max-w-[9.5rem]"
                                     />
                                 </div>
                                 <div className="space-y-1 sm:text-right">

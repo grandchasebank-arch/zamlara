@@ -3,12 +3,12 @@ import { CopyableValue } from '@/components/portal/copyable-value';
 import { PortalIcon } from '@/components/portal/portal-icon';
 import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
 import { ProofUploadField } from '@/components/portal/proof-upload-field';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { type BreadcrumbItem, type PaymentMethodOption, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, Info } from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { Info } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -46,6 +46,7 @@ function PaymentStep({ step, title, description, children }: { step: number; tit
 }
 
 export default function DepositsPayment({ amount, reference: _reference, paymentMethod }: DepositsPaymentProps) {
+    const { t } = useTranslation('portal');
     const { errors } = usePage<SharedData>().props;
     const [proof, setProof] = useState<File | null>(null);
     const [processing, setProcessing] = useState(false);
@@ -88,17 +89,11 @@ export default function DepositsPayment({ amount, reference: _reference, payment
             title="Make payment"
             description="Pay outside the app, then upload your proof"
             page="deposits"
+            back={{ href: '/deposits/new', label: t('nav.backToNewDeposit') }}
         >
             <Head title="Make payment" />
 
             <div className="space-y-6">
-                <Button variant="outline" size="sm" asChild className="w-fit">
-                    <Link href="/deposits/new">
-                        <ArrowLeft className="size-4" />
-                        Change method or amount
-                    </Link>
-                </Button>
-
                 <Card className="min-w-0 border py-0 shadow-sm">
                     <CardContent className="space-y-8 p-4 sm:p-8">
                         {/* Hero: the one number that matters */}

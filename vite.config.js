@@ -18,4 +18,14 @@ export default defineConfig({
     esbuild: {
         jsx: 'automatic',
     },
+    // Reachable on LAN / phone (not only localhost). For ngrok, prefer `npm run build`.
+    server: {
+        host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        cors: true,
+        hmr: {
+            host: process.env.VITE_HMR_HOST || undefined,
+        },
+    },
 });

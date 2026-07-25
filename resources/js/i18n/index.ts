@@ -61,6 +61,7 @@ void i18n
         applyDocumentLocale(normalizeLocale(i18n.language));
     });
 
+i18n.off('languageChanged');
 i18n.on('languageChanged', (lng) => {
     applyDocumentLocale(normalizeLocale(lng));
 });

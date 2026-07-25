@@ -14,7 +14,8 @@ import { useInertiaPoll } from '@/hooks/use-inertia-poll';
 import PortalLayout from '@/layouts/portal/portal-layout';
 import { type BreadcrumbItem, type DepositRow } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Deposits', href: '/deposits' },
@@ -42,6 +43,7 @@ function formatCreatedAt(value: string | null): string {
  * Amount → Type → Status → Reference ID → Method (Scope) → Created → Action (Receipt)
  */
 export default function DepositsHistory({ deposits, walletBalance }: DepositsHistoryProps) {
+    const { t } = useTranslation('portal');
     const waitingOnReview = deposits.some((deposit) => deposit.status === 'pending' || deposit.status === 'under_review');
 
     useInertiaPoll(waitingOnReview, ['deposits', 'walletBalance']);
@@ -52,17 +54,11 @@ export default function DepositsHistory({ deposits, walletBalance }: DepositsHis
             title="All deposits"
             description={`Wallet balance $${walletBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
             page="deposits"
+            back={{ href: '/deposits', label: t('nav.backToDeposits') }}
         >
             <Head title="All deposits" />
 
             <div className="space-y-6">
-                <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
-                    <Link href="/deposits">
-                        <ArrowLeft className="size-4" />
-                        Back to deposits
-                    </Link>
-                </Button>
-
                 <PortalTableCard
                     title="Deposit history"
                     description="Open Receipt to view the full deposit confirmation."

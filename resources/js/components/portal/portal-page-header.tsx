@@ -1,22 +1,98 @@
+import { PortalBackLink } from '@/components/portal/portal-back-link';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
+export interface PortalPageBack {
+    href: string;
+    label: string;
+}
+
 interface PortalPageHeaderProps {
-    title: string;
+    title?: string;
     description?: string;
-    /** Optional control(s) aligned to the top-right of the title row */
+    /** Escape hatch — top-left. When set, title/description sit in a fixed top bar. */
+    back?: PortalPageBack;
+    /** Optional control(s) top-right */
     actions?: ReactNode;
+    /** Hide title/description below md (tab bar already labels the screen). */
+    hideTitleOnMobile?: boolean;
     className?: string;
 }
 
-export function PortalPageHeader({ title, description, actions, className }: PortalPageHeaderProps) {
+export function PortalPageHeader({
+    title,
+    description,
+    back,
+    actions,
+    hideTitleOnMobile = false,
+    className,
+}: PortalPageHeaderProps) {
+    if (back && title) {
+        return (
+            <>
+                {/* Spacer for fixed bar on mobile; desktop uses in-flow sticky */}
+                <div className="h-14 shrink-0 sm:h-[3.75rem] md:hidden" aria-hidden />
+                <header
+                    className={cn(
+                        'z-30 border-b border-border/80 bg-background/95 px-4 py-3 backdrop-blur-md supports-backdrop-filter:bg-background/80 md:px-6',
+                        'fixed top-0 right-0 left-0 md:sticky md:top-0',
+                        className,
+                    )}
+                >
+                    <div className="relative min-w-0">
+                        <div className="absolute top-1/2 left-0 z-10 max-w-[42%] -translate-y-1/2">
+                            <PortalBackLink href={back.href} label={back.label} className="mb-0" />
+                        </div>
+                        {actions && (
+                            <div className="absolute top-1/2 right-0 z-10 flex shrink-0 -translate-y-1/2 items-center gap-2 overflow-visible">
+                                {actions}
+                            </div>
+                        )}
+                        <div className="mx-auto min-w-0 max-w-xl px-14 text-center sm:px-20">
+                            <h1 className="text-lg font-bold tracking-tight sm:text-xl">{title}</h1>
+                            {description && (
+                                <p className="text-muted-foreground mt-0.5 line-clamp-1 text-xs sm:text-sm">{description}</p>
+                            )}
+                        </div>
+                    </div>
+                </header>
+            </>
+        );
+    }
+
+    if (!title && !actions) {
+        return null;
+    }
+
     return (
-        <div className={cn('flex min-w-0 items-start justify-between gap-3', className)}>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-                {description && <p className="text-muted-foreground text-sm">{description}</p>}
-            </div>
-            {actions && <div className="flex shrink-0 items-center gap-2 pt-0.5">{actions}</div>}
+        <div
+            className={cn(
+                'flex min-w-0 items-start justify-between gap-3',
+                !title && actions && 'justify-end',
+                className,
+            )}
+        >
+            {title && (
+                <div
+                    className={cn(
+                        'flex min-w-0 flex-1 flex-col gap-1',
+                        hideTitleOnMobile && 'hidden md:flex',
+                    )}
+                >
+                    <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+                    {description && <p className="text-muted-foreground text-sm">{description}</p>}
+                </div>
+            )}
+            {actions && (
+                <div
+                    className={cn(
+                        'flex shrink-0 items-center gap-2 overflow-visible pt-0.5',
+                        Boolean(title) && 'ml-auto',
+                    )}
+                >
+                    {actions}
+                </div>
+            )}
         </div>
     );
 }

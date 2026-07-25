@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
  * Skips form POSTs (those use button/upload progress) and short navigations
  * so skeletons don’t flash on fast loads.
  */
-export function useDelayedInertiaVisit(delayMs = 350): boolean {
+export function useDelayedInertiaVisit(delayMs = 120): boolean {
     const [showSkeleton, setShowSkeleton] = useState(false);
 
     useEffect(() => {

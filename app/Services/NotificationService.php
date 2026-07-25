@@ -10,6 +10,7 @@ use App\Mail\MemberMessageMail;
 use App\Mail\ReceiptReviewMail;
 use App\Mail\UpgradeStatusMail;
 use App\Mail\WelcomeMail;
+use App\Models\AccountCloseRequest;
 use App\Models\AppNotification;
 use App\Models\Deposit;
 use App\Models\Member;
@@ -161,5 +162,21 @@ class NotificationService
                 deposit: $deposit,
             ));
         }
+    }
+
+    public function notifyAccountCloseRequest(Member $member, AccountCloseRequest $request): void
+    {
+        $this->create(
+            $member,
+            'system',
+            'Close account request sent',
+            'We received your request to close your account. An administrator will review it shortly.',
+        );
+
+        $this->mail->sendToSupport(new AdminQueueAlertMail(
+            'account_close_requested',
+            $member,
+            note: $request->note,
+        ));
     }
 }

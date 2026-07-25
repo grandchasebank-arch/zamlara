@@ -1,6 +1,7 @@
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { useNotificationsDrawer } from '@/components/portal/notifications-drawer-context';
 import { Badge } from '@/components/ui/badge';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavGroup, type NavItem, type SharedData } from '@/types';
@@ -17,7 +18,7 @@ function buildNavGroups(featureFlags: Record<string, boolean>, hasMember: boolea
                 title: 'Main Menu',
                 items: [
                     { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
-                    { title: 'Account settings', url: '/settings/profile', icon: Settings },
+                    { title: 'Login & security', url: '/settings/password', icon: Settings },
                 ],
             },
         ];
@@ -45,8 +46,7 @@ function buildNavGroups(featureFlags: Record<string, boolean>, hasMember: boolea
             title: 'Account',
             items: [
                 { title: 'Profile', url: '/profile', icon: User },
-                { title: 'Notifications', url: '/notifications', icon: Bell },
-                { title: 'Account settings', url: '/settings/profile', icon: Settings },
+                { title: 'Login & security', url: '/settings/password', icon: Settings },
             ],
         },
     ];
@@ -54,11 +54,12 @@ function buildNavGroups(featureFlags: Record<string, boolean>, hasMember: boolea
 
 export function AppSidebar() {
     const { unreadNotificationCount, featureFlags, member } = usePage<SharedData>().props;
+    const { openDrawer } = useNotificationsDrawer();
     const navGroups = buildNavGroups(featureFlags ?? {}, member !== null);
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader className="px-2 py-3">
+            <SidebarHeader className="px-2 py-3 group-data-[collapsible=icon]:hidden">
                 <Link
                     href="/dashboard"
                     className="flex min-w-0 items-center gap-3 rounded-md px-2 py-1.5 outline-hidden ring-sidebar-ring focus-visible:ring-2"
@@ -72,17 +73,17 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                {unreadNotificationCount > 0 && (
+                {member && (
                     <SidebarMenu>
                         <SidebarMenuItem>
-                            <SidebarMenuButton asChild>
-                                <Link href="/notifications">
-                                    <Bell className="size-4" />
-                                    <span>Unread</span>
+                            <SidebarMenuButton onClick={openDrawer}>
+                                <Bell className="size-4" />
+                                <span>Notifications</span>
+                                {unreadNotificationCount > 0 && (
                                     <Badge variant="secondary" className="ml-auto">
                                         {unreadNotificationCount}
                                     </Badge>
-                                </Link>
+                                )}
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>

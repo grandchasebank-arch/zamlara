@@ -41,8 +41,9 @@
                 display: none;
             }
             #app-boot-loader .boot-mark {
-                width: 38px;
-                height: 38px;
+                width: 160px;
+                height: 20px;
+                object-fit: contain;
                 opacity: 0.9;
             }
             #app-boot-loader .boot-spinner {
@@ -76,8 +77,8 @@
                 class="boot-mark"
                 src="{{ \App\Support\SiteBranding::logoUrl() }}"
                 alt=""
-                width="28"
-                height="28"
+                width="160"
+                height="20"
             />
             <div class="boot-spinner" aria-hidden="true"></div>
             <p class="boot-label">Getting things ready…</p>

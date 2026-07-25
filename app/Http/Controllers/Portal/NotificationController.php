@@ -5,28 +5,32 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
 use App\Services\NotificationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class NotificationController extends Controller
 {
     public function __construct(private NotificationService $notifications) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): JsonResponse|RedirectResponse
     {
+        if (! $request->expectsJson()) {
+            return redirect()->route('dashboard');
+        }
+
         $notifications = $this->notifications
             ->listForMember($request->member())
             ->map(fn (AppNotification $notification) => $notification->toApiArray())
             ->values()
             ->all();
 
-        return Inertia::render('portal/notifications', [
+        return response()->json([
             'notifications' => $notifications,
         ]);
     }
 
-    public function update(Request $request, AppNotification $notification)
+    public function update(Request $request, AppNotification $notification): JsonResponse|RedirectResponse
     {
         $member = $request->member();
 
@@ -36,15 +40,21 @@ class NotificationController extends Controller
 
         $this->notifications->markRead($member, $notification);
 
-        return redirect()->route('portal.notifications');
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back();
     }
 
-    public function markAllRead(Request $request)
+    public function markAllRead(Request $request): JsonResponse|RedirectResponse
     {
         $this->notifications->markAllRead($request->member());
 
-        return redirect()
-            ->route('portal.notifications')
-            ->with('success', 'All notifications marked as read.');
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back();
     }
 }
