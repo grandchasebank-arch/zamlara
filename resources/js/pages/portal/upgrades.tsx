@@ -186,7 +186,9 @@ export default function Upgrades({ upgradeRequests, availableTiers, upgradeEnabl
                 title="Your requests"
                 description="Track funding progress and cancel in-flight requests."
                 isEmpty={upgradeRequests.length === 0}
-                emptyMessage="No upgrade requests yet. Choose a tier above to get started."
+                emptyIllustration="upgrades"
+                emptyTitle="No upgrade requests yet"
+                emptyMessage="Choose a tier above to get started."
             >
                 {upgradeRequests.length > 0 && (
                     <>

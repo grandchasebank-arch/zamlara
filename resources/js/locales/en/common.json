@@ -1,0 +1,35 @@
+{
+  "language": "Language",
+  "languageDescription": "Choose English or Spanish. Auto-detects from your browser on first visit.",
+  "languages": {
+    "en": "English",
+    "es": "Español"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your profile and account settings",
+    "profile": "Profile",
+    "password": "Password",
+    "appearance": "Appearance"
+  },
+  "appearance": {
+    "title": "Appearance settings",
+    "description": "Update your account's appearance settings",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "back": "Back",
+    "download": "Download",
+    "submit": "Submit"
+  },
+  "status": {
+    "loading": "Loading…",
+    "success": "Success",
+    "error": "Something went wrong"
+  }
+}

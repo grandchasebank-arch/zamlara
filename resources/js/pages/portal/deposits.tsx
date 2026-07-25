@@ -1,11 +1,10 @@
-import { DepositMethodIcon } from '@/components/portal/deposit-method-icon';
-import { StatusBadge } from '@/components/portal/status-badge';
+import { DepositList } from '@/components/portal/deposit-list-row';
+import { PortalEmptyState } from '@/components/portal/portal-empty-state';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useInertiaPoll } from '@/hooks/use-inertia-poll';
 import PortalLayout from '@/layouts/portal/portal-layout';
-import { cn } from '@/lib/utils';
 import { type DepositRow, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Plus, Wallet } from 'lucide-react';
@@ -19,20 +18,6 @@ interface DepositsProps {
 }
 
 const OPEN_STATUSES = new Set(['pending', 'under_review']);
-
-function formatCreatedAt(value: string | null): string {
-    if (!value) {
-        return '—';
-    }
-
-    return new Date(value).toLocaleDateString(undefined, {
-        dateStyle: 'medium',
-    });
-}
-
-function formatCreditAmount(amount: string | number): string {
-    return `+$${Number(amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
-}
 
 export default function Deposits({
     walletBalance,
@@ -115,46 +100,20 @@ export default function Deposits({
                     </CardHeader>
                     <CardContent className="p-0">
                         {deposits.length === 0 ? (
-                            <div className="flex flex-col items-center gap-3 p-6 text-center">
-                                <p className="text-muted-foreground text-sm">No deposits yet.</p>
-                                {!blockNewDeposit && (
-                                    <Button asChild size="sm">
-                                        <Link href="/deposits/new">Start a deposit</Link>
-                                    </Button>
-                                )}
-                            </div>
+                            <PortalEmptyState
+                                illustration="deposits"
+                                title="No deposits yet"
+                                message="Add funds to your wallet when you're ready."
+                                action={
+                                    !blockNewDeposit ? (
+                                        <Button asChild size="sm">
+                                            <Link href="/deposits/new">Start a deposit</Link>
+                                        </Button>
+                                    ) : undefined
+                                }
+                            />
                         ) : (
-                            <ul className="divide-border divide-y">
-                                {deposits.map((deposit) => (
-                                    <li key={deposit.id}>
-                                        <Link
-                                            href={`/deposits/${deposit.id}`}
-                                            className="hover:bg-muted/40 flex items-center gap-3 px-4 py-4 transition-colors sm:px-6"
-                                        >
-                                            <DepositMethodIcon
-                                                icon={deposit.method_icon}
-                                                label={deposit.method_label}
-                                                date={formatCreatedAt(deposit.created_at)}
-                                                size={28}
-                                                className="min-w-0 flex-1"
-                                            />
-                                            <div className="flex shrink-0 flex-col items-end gap-1">
-                                                <p
-                                                    className={cn(
-                                                        'text-sm font-semibold tabular-nums',
-                                                        deposit.status === 'confirmed'
-                                                            ? 'text-green-700 dark:text-green-400'
-                                                            : 'text-foreground',
-                                                    )}
-                                                >
-                                                    {formatCreditAmount(deposit.amount)}
-                                                </p>
-                                                <StatusBadge status={deposit.status} />
-                                            </div>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
+                            <DepositList deposits={deposits} />
                         )}
                     </CardContent>
                 </Card>

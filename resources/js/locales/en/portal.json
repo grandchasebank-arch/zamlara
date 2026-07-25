@@ -1,0 +1,26 @@
+{
+  "nav": {
+    "home": "Home",
+    "deposits": "Deposits",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "upgrades": "Upgrades",
+    "receipts": "Upgrade proofs",
+    "settings": "Account settings",
+    "mobile": "Mobile navigation",
+    "menu": "Menu",
+    "openMenu": "Open menu"
+  },
+  "pages": {
+    "dashboard": "Dashboard",
+    "deposits": "Deposits",
+    "depositsDescription": "Add funds to your wallet",
+    "upgrades": "Upgrades",
+    "upgradesDescription": "Request a membership tier upgrade",
+    "receipts": "Upgrade proofs",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "depositHistory": "Deposit history",
+    "depositReceipt": "Deposit receipt"
+  }
+}

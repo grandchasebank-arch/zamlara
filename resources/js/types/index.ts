@@ -164,6 +164,8 @@ export interface SiteBrandingConfig {
 export interface SharedData {
     name: string;
     siteBranding: SiteBrandingConfig;
+    locale: string;
+    supportedLocales: string[];
     quote: { message: string; author: string };
     auth: Auth;
     member: MemberProfile | null;

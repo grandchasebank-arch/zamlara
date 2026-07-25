@@ -1,0 +1,26 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "deposits": "Depósitos",
+    "profile": "Perfil",
+    "notifications": "Notificaciones",
+    "upgrades": "Mejoras",
+    "receipts": "Comprobantes de mejora",
+    "settings": "Configuración de cuenta",
+    "mobile": "Navegación móvil",
+    "menu": "Menú",
+    "openMenu": "Abrir menú"
+  },
+  "pages": {
+    "dashboard": "Panel",
+    "deposits": "Depósitos",
+    "depositsDescription": "Añade fondos a tu billetera",
+    "upgrades": "Mejoras",
+    "upgradesDescription": "Solicita una mejora de nivel de membresía",
+    "receipts": "Comprobantes de mejora",
+    "notifications": "Notificaciones",
+    "profile": "Perfil",
+    "depositHistory": "Historial de depósitos",
+    "depositReceipt": "Recibo de depósito"
+  }
+}

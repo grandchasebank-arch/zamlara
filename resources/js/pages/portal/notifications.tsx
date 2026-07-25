@@ -1,3 +1,4 @@
+import { PortalEmptyState } from '@/components/portal/portal-empty-state';
 import { PortalIcon } from '@/components/portal/portal-icon';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -121,7 +122,12 @@ export default function Notifications({ notifications }: NotificationsProps) {
             <Card>
                 <CardContent className="p-0">
                     {notifications.length === 0 ? (
-                        <p className="text-muted-foreground px-6 py-8 text-center text-sm">No notifications yet.</p>
+                        <PortalEmptyState
+                            illustration="notifications"
+                            title="No notifications yet"
+                            message="Updates about deposits, upgrades, and account activity will show up here."
+                            className="py-12"
+                        />
                     ) : (
                         <ul className="divide-border divide-y">
                             {notifications.map((notification) => {

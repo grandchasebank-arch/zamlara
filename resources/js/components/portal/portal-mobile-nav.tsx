@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { type PortalThemeNavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const TONE_TILE: Record<string, string> = {
     primary: 'from-primary/10 to-primary/5 border-primary/20 text-primary',
@@ -25,9 +26,10 @@ function NavLink({
     active: boolean;
     compact?: boolean;
 }) {
+    const { t } = useTranslation('portal');
     const Icon = resolvePortalIcon(item.icon);
     const href = item.url ?? item.href ?? '#';
-    const label = item.title ?? item.label ?? item.key;
+    const label = t(`nav.${item.key}`, { defaultValue: item.title ?? item.label ?? item.key });
 
     return (
         <Link
@@ -54,6 +56,7 @@ function NavLink({
 }
 
 export function PortalMobileNav() {
+    const { t } = useTranslation('portal');
     const page = usePage<SharedData>();
     const { portalTheme, unreadNotificationCount } = page.props;
     const [menuOpen, setMenuOpen] = useState(false);
@@ -69,7 +72,7 @@ export function PortalMobileNav() {
     if (variant === 'flat') {
         return (
             <nav
-                aria-label="Mobile navigation"
+                aria-label={t('nav.mobile')}
                 className="bg-background fixed right-0 bottom-0 left-0 z-50 flex h-16 items-center justify-around border-t px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
             >
                 {items.map((item) => {
@@ -95,7 +98,7 @@ export function PortalMobileNav() {
     return (
         <>
             <nav
-                aria-label="Mobile navigation"
+                aria-label={t('nav.mobile')}
                 className="fixed right-0 bottom-0 left-0 z-50 md:hidden"
             >
                 <div className="border-border bg-card mx-2 mb-1 rounded-t-3xl border-t shadow-lg">
@@ -113,7 +116,7 @@ export function PortalMobileNav() {
                         <div className="relative mx-2 flex w-16 shrink-0 justify-center">
                             <button
                                 type="button"
-                                aria-label="Open menu"
+                                aria-label={t('nav.openMenu')}
                                 onClick={() => setMenuOpen(true)}
                                 className="absolute top-0 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-card bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
                             >
@@ -145,13 +148,13 @@ export function PortalMobileNav() {
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetContent side="bottom" className="rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
                     <SheetHeader>
-                        <SheetTitle>Menu</SheetTitle>
+                        <SheetTitle>{t('nav.menu')}</SheetTitle>
                     </SheetHeader>
                     <div className="mt-4 grid grid-cols-3 gap-3">
                         {menuItems.map((item) => {
                             const Icon = resolvePortalIcon(item.icon);
                             const href = item.url ?? item.href ?? '#';
-                            const label = item.title ?? item.label ?? item.key;
+                            const label = t(`nav.${item.key}`, { defaultValue: item.title ?? item.label ?? item.key });
                             const toneKey = item.tone ?? 'primary';
                             const tone = TONE_TILE[toneKey] ?? TONE_TILE.primary;
 

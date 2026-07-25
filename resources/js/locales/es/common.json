@@ -1,0 +1,35 @@
+{
+  "language": "Idioma",
+  "languageDescription": "Elige inglés o español. Se detecta automáticamente desde el navegador en la primera visita.",
+  "languages": {
+    "en": "English",
+    "es": "Español"
+  },
+  "settings": {
+    "title": "Configuración",
+    "description": "Administra tu perfil y la configuración de la cuenta",
+    "profile": "Perfil",
+    "password": "Contraseña",
+    "appearance": "Apariencia"
+  },
+  "appearance": {
+    "title": "Ajustes de apariencia",
+    "description": "Actualiza la apariencia de tu cuenta",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "back": "Volver",
+    "download": "Descargar",
+    "submit": "Enviar"
+  },
+  "status": {
+    "loading": "Cargando…",
+    "success": "Éxito",
+    "error": "Algo salió mal"
+  }
+}

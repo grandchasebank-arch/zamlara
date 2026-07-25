@@ -3,36 +3,35 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { PORTAL_LAYOUT_DEFAULTS, resolvePortalMaxWidthClass, resolvePortalPageMaxWidth } from '@/layouts/portal/portal-layout-config';
 import { cn } from '@/lib/utils';
-import { type NavItem, type SharedData } from '@/types';
+import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        url: '/settings/profile',
-        icon: null,
-    },
-    {
-        title: 'Password',
-        url: '/settings/password',
-        icon: null,
-    },
-    {
-        title: 'Appearance',
-        url: '/settings/appearance',
-        icon: null,
-    },
-];
+import { useTranslation } from 'react-i18next';
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
+    const { t } = useTranslation('common');
     const { portalTheme } = usePage<SharedData>().props;
     const layout = portalTheme?.layout ?? PORTAL_LAYOUT_DEFAULTS;
     const maxWidth = resolvePortalPageMaxWidth('settings', layout);
     const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
 
+    const sidebarNavItems = [
+        {
+            title: t('settings.profile'),
+            url: '/settings/profile',
+        },
+        {
+            title: t('settings.password'),
+            url: '/settings/password',
+        },
+        {
+            title: t('settings.appearance'),
+            url: '/settings/appearance',
+        },
+    ];
+
     return (
         <div className={cn('px-4 py-6', resolvePortalMaxWidthClass(maxWidth, layout))}>
-            <Heading title="Settings" description="Manage your profile and account settings" />
+            <Heading title={t('settings.title')} description={t('settings.description')} />
 
             <div className="flex flex-col space-y-8 lg:flex-row lg:space-x-12 lg:space-y-0">
                 <aside className="w-full max-w-xl lg:w-48">

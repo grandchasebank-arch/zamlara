@@ -52,6 +52,8 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'name' => SiteBranding::name(),
             'siteBranding' => SiteBranding::toInertiaArray(),
+            'locale' => app()->getLocale(),
+            'supportedLocales' => ['en', 'es'],
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),

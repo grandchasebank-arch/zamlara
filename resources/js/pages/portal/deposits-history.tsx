@@ -67,7 +67,9 @@ export default function DepositsHistory({ deposits, walletBalance }: DepositsHis
                     title="Deposit history"
                     description="Open Receipt to view the full deposit confirmation."
                     isEmpty={deposits.length === 0}
-                    emptyMessage="No deposits yet."
+                    emptyIllustration="deposits"
+                    emptyTitle="No deposits yet"
+                    emptyMessage="Add funds to your wallet when you're ready."
                     emptyAction={
                         <Button asChild size="sm">
                             <Link href="/deposits/new">Start a deposit</Link>

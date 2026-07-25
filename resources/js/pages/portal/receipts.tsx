@@ -255,7 +255,9 @@ export default function Receipts({
                 title="Submitted proofs"
                 description="Your upgrade payment proof history."
                 isEmpty={receipts.length === 0}
-                emptyMessage="No upgrade proofs uploaded yet."
+                emptyIllustration="receipts"
+                emptyTitle="No proofs yet"
+                emptyMessage="Upload payment proof after you start an upgrade."
                 emptyAction={
                     receiptUploadEnabled ? (
                         <Button asChild size="sm" variant="outline">

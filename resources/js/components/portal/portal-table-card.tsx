@@ -1,3 +1,5 @@
+import { type EmptyIllustrationKind } from '@/components/portal/illustrations/empty-illustrations';
+import { PortalEmptyState } from '@/components/portal/portal-empty-state';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
@@ -7,7 +9,9 @@ interface PortalTableCardProps {
     description?: string;
     children?: React.ReactNode;
     emptyMessage?: string;
+    emptyTitle?: string;
     emptyAction?: React.ReactNode;
+    emptyIllustration?: EmptyIllustrationKind;
     headerAction?: React.ReactNode;
     isEmpty?: boolean;
     className?: string;
@@ -18,7 +22,9 @@ export function PortalTableCard({
     description,
     children,
     emptyMessage,
+    emptyTitle,
     emptyAction,
+    emptyIllustration = 'generic',
     headerAction,
     isEmpty = false,
     className,
@@ -36,10 +42,12 @@ export function PortalTableCard({
             </CardHeader>
             <CardContent className="min-w-0 p-0">
                 {isEmpty ? (
-                    <div className="space-y-3 p-6">
-                        <p className="text-muted-foreground text-sm">{emptyMessage}</p>
-                        {emptyAction}
-                    </div>
+                    <PortalEmptyState
+                        illustration={emptyIllustration}
+                        title={emptyTitle}
+                        message={emptyMessage ?? ''}
+                        action={emptyAction}
+                    />
                 ) : (
                     children
                 )}

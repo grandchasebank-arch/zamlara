@@ -2,9 +2,11 @@ import '../css/app.css';
 
 import { FlashToaster } from '@/components/flash-toaster';
 import { Toaster } from '@/components/ui/sonner';
+import i18n from '@/i18n';
 import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
+import { I18nextProvider } from 'react-i18next';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
 
@@ -27,15 +29,17 @@ createInertiaApp({
         const root = createRoot(el);
 
         root.render(
-            <App {...props}>
-                {({ Component, props: pageProps, key }) => (
-                    <>
-                        <Component key={key} {...pageProps} />
-                        <FlashToaster />
-                        <Toaster />
-                    </>
-                )}
-            </App>,
+            <I18nextProvider i18n={i18n}>
+                <App {...props}>
+                    {({ Component, props: pageProps, key }) => (
+                        <>
+                            <Component key={key} {...pageProps} />
+                            <FlashToaster />
+                            <Toaster />
+                        </>
+                    )}
+                </App>
+            </I18nextProvider>,
         );
 
         // Hard refresh / first paint: remove the Blade boot loader once React is mounted.

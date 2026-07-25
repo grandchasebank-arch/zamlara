@@ -2,7 +2,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BalanceHero } from '@/components/portal/balance-hero';
-import { DepositMethodIcon } from '@/components/portal/deposit-method-icon';
+import { DepositList } from '@/components/portal/deposit-list-row';
 import {
     PortalTable,
     PortalTableCard,
@@ -167,7 +167,9 @@ export default function Dashboard({ upgradeRequests, recentDeposits }: Dashboard
                                 ) : undefined
                             }
                             isEmpty={member !== null && recentDeposits.length === 0}
-                            emptyMessage={member ? 'No deposits yet.' : 'Link a member profile to see deposits.'}
+                            emptyIllustration="deposits"
+                            emptyTitle={member ? 'No deposits yet' : undefined}
+                            emptyMessage={member ? "Add funds to your wallet when you're ready." : 'Link a member profile to see deposits.'}
                             emptyAction={
                                 member ? (
                                     <Button asChild size="sm">
@@ -176,38 +178,7 @@ export default function Dashboard({ upgradeRequests, recentDeposits }: Dashboard
                                 ) : undefined
                             }
                         >
-                            {member && recentDeposits.length > 0 && (
-                                <PortalTable>
-                                    <PortalTableHeader>
-                                        <PortalTableRow>
-                                            <PortalTableHead>Method</PortalTableHead>
-                                            <PortalTableHead>Amount</PortalTableHead>
-                                            <PortalTableHead>Status</PortalTableHead>
-                                        </PortalTableRow>
-                                    </PortalTableHeader>
-                                    <TableBody>
-                                        {recentDeposits.map((deposit) => (
-                                            <PortalTableRow key={deposit.id}>
-                                                <PortalTableCell>
-                                                    <Link href={`/deposits/${deposit.id}`} className="flex min-w-0">
-                                                        <DepositMethodIcon
-                                                            icon={deposit.method_icon}
-                                                            label={deposit.method_label}
-                                                            date={deposit.created_at ? new Date(deposit.created_at).toLocaleDateString() : undefined}
-                                                        />
-                                                    </Link>
-                                                </PortalTableCell>
-                                                <PortalTableCell className="tabular-nums">
-                                                    {formatMoney(deposit.amount)}
-                                                </PortalTableCell>
-                                                <PortalTableCell>
-                                                    <StatusBadge status={deposit.status} />
-                                                </PortalTableCell>
-                                            </PortalTableRow>
-                                        ))}
-                                    </TableBody>
-                                </PortalTable>
-                            )}
+                            {member && recentDeposits.length > 0 && <DepositList deposits={recentDeposits} />}
                         </PortalTableCard>
 
                         <PortalTableCard
@@ -221,7 +192,11 @@ export default function Dashboard({ upgradeRequests, recentDeposits }: Dashboard
                                 ) : undefined
                             }
                             isEmpty={member !== null && upgradeRequests.length === 0}
-                            emptyMessage={member ? 'No upgrade requests yet.' : 'Link a member profile to see upgrade activity.'}
+                            emptyIllustration="upgrades"
+                            emptyTitle={member ? 'No upgrade requests yet' : undefined}
+                            emptyMessage={
+                                member ? "Request a tier upgrade when you're ready to move up." : 'Link a member profile to see upgrade activity.'
+                            }
                             emptyAction={
                                 member ? (
                                     <Button asChild size="sm" variant="outline">
