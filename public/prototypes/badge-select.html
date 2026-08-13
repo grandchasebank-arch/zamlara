@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototype — Select a badge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: 'hsl(224 28% 8%)',
+            foreground: 'hsl(210 20% 96%)',
+            card: 'hsl(224 24% 12%)',
+            muted: 'hsl(220 18% 16%)',
+            'muted-foreground': 'hsl(215 12% 58%)',
+            border: 'hsl(220 14% 22%)',
+            primary: 'hsl(199 89% 48%)',
+            'primary-foreground': 'hsl(0 0% 100%)',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-zinc-950 text-foreground" style="font-family: ui-sans-serif, system-ui, sans-serif">
+  <!--
+    Badge catalog from BadgeSeeder: Explorer, Pioneer, Vanguard.
+    Icons: compass / rocket / shield — distinct shapes, not letter placeholders.
+  -->
+  <div class="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 p-4 md:flex-row md:items-start md:justify-center md:p-8">
+    <div class="mx-auto w-full max-w-[390px] overflow-hidden rounded-[2rem] border border-zinc-700 bg-background shadow-xl shadow-black/40">
+      <div class="relative flex min-h-[760px] flex-col pb-24">
+        <header class="sticky top-0 z-10 flex h-14 items-center border-b border-border/80 bg-background/95 px-4 backdrop-blur">
+          <a href="badges.html" class="inline-flex items-center gap-1.5 rounded-md border border-primary/30 px-2.5 py-1.5 text-sm font-medium text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Badges
+          </a>
+          <h1 class="absolute inset-x-0 text-center text-lg font-bold tracking-tight pointer-events-none">Select badge</h1>
+        </header>
+
+        <main class="flex flex-1 flex-col gap-3 px-4 py-4">
+          <p class="text-muted-foreground text-sm px-0.5">Choose a badge to apply for. Requirements follow your membership tier.</p>
+
+          <fieldset class="space-y-3" id="badge-list">
+            <legend class="sr-only">Available badges</legend>
+
+            <!-- Explorer — compass -->
+            <label class="badge-option group relative flex cursor-pointer gap-3 rounded-xl border border-border bg-card p-3.5 shadow-sm transition has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary/30">
+              <input type="radio" name="badge" value="explorer" class="sr-only" checked />
+              <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-sky-950/60 text-sky-400 ring-1 ring-sky-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <polygon points="12,5 14.5,14.5 12,12.5 9.5,14.5" fill="currentColor" stroke="none" />
+                  <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-2">
+                  <span class="text-sm font-semibold">Explorer Badge</span>
+                  <span class="rounded-full bg-green-950 px-1.5 py-0.5 text-[10px] font-semibold text-green-400">Eligible</span>
+                </span>
+                <span class="text-muted-foreground mt-0.5 block text-xs leading-snug">Entry-level digital credentials for mission observers.</span>
+                <span class="text-muted-foreground mt-1.5 block text-[11px]">Requires Explorer · No event booking</span>
+              </span>
+              <span class="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border border-border group-has-[:checked]:border-primary group-has-[:checked]:bg-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-3 text-white opacity-0 group-has-[:checked]:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+            </label>
+
+            <!-- Pioneer — rocket -->
+            <label class="badge-option group relative flex cursor-pointer gap-3 rounded-xl border border-border bg-card p-3.5 shadow-sm transition has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary/30">
+              <input type="radio" name="badge" value="pioneer" class="sr-only" />
+              <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-violet-950/60 text-violet-400 ring-1 ring-violet-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                </svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-2">
+                  <span class="text-sm font-semibold">Pioneer Badge</span>
+                  <span class="rounded-full bg-amber-950 px-1.5 py-0.5 text-[10px] font-semibold text-amber-400">Upgrade first</span>
+                </span>
+                <span class="text-muted-foreground mt-0.5 block text-xs leading-snug">Advanced operational badge with VIP event access.</span>
+                <span class="text-muted-foreground mt-1.5 block text-[11px]">Requires Pioneer · Event booking</span>
+              </span>
+              <span class="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border border-border group-has-[:checked]:border-primary group-has-[:checked]:bg-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-3 text-white opacity-0 group-has-[:checked]:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+            </label>
+
+            <!-- Vanguard — shield -->
+            <label class="badge-option group relative flex cursor-pointer gap-3 rounded-xl border border-border bg-card p-3.5 shadow-sm transition has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary/30">
+              <input type="radio" name="badge" value="vanguard" class="sr-only" />
+              <span class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-950/60 text-emerald-400 ring-1 ring-emerald-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+                </svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center gap-2">
+                  <span class="text-sm font-semibold">Vanguard Badge</span>
+                  <span class="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">Locked</span>
+                </span>
+                <span class="text-muted-foreground mt-0.5 block text-xs leading-snug">Inner-circle credential with full Starbase access.</span>
+                <span class="text-muted-foreground mt-1.5 block text-[11px]">Requires Vanguard · Events + guest pass</span>
+              </span>
+              <span class="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border border-border group-has-[:checked]:border-primary group-has-[:checked]:bg-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-3 text-white opacity-0 group-has-[:checked]:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+            </label>
+          </fieldset>
+        </main>
+
+        <div class="absolute inset-x-0 bottom-0 border-t border-border bg-background p-4">
+          <button type="button" id="apply-btn" class="w-full rounded-md bg-primary py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            Apply for Explorer Badge
+          </button>
+          <p class="text-muted-foreground mt-2 text-center text-[11px]">Prototype — no server request.</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="mx-auto w-full max-w-md space-y-3 rounded-xl border border-zinc-700 bg-zinc-900 p-5 text-sm text-zinc-300 md:mx-0">
+      <h2 class="text-lg font-semibold text-zinc-100">Badge select</h2>
+      <ul class="list-disc space-y-1 pl-4 text-xs">
+        <li>Compass = Explorer</li>
+        <li>Rocket = Pioneer</li>
+        <li>Shield = Vanguard</li>
+      </ul>
+      <p class="text-xs text-zinc-500">Names/descriptions from <code>BadgeSeeder</code>.</p>
+    </aside>
+  </div>
+
+  <script>
+    const labels = {
+      explorer: 'Apply for Explorer Badge',
+      pioneer: 'Apply for Pioneer Badge',
+      vanguard: 'Apply for Vanguard Badge',
+    };
+    const btn = document.getElementById('apply-btn');
+    document.querySelectorAll('input[name="badge"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        btn.textContent = labels[input.value] || 'Apply';
+      });
+    });
+  </script>
+</body>
+</html>

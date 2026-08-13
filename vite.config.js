@@ -18,14 +18,16 @@ export default defineConfig({
     esbuild: {
         jsx: 'automatic',
     },
-    // Reachable on LAN / phone (not only localhost). For ngrok, prefer `npm run build`.
+    // Listen on all interfaces, but never put 0.0.0.0 in public/hot (browsers reject it).
+    // For ngrok, prefer `npm run build` (delete public/hot) so assets ride the same tunnel.
     server: {
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
         cors: true,
+        origin: process.env.VITE_DEV_SERVER_URL || 'http://127.0.0.1:5173',
         hmr: {
-            host: process.env.VITE_HMR_HOST || undefined,
+            host: process.env.VITE_HMR_HOST || '127.0.0.1',
         },
     },
 });

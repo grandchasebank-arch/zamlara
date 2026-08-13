@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="App icon">
+  <rect width="512" height="512" rx="96" fill="#0ea5e9"/>
+  <path fill="#ffffff" d="M128 352V160h72c44 0 76 28 76 72 0 28-14 52-36 64l48 56h-56l-42-52h-22v52H128zm40-92h28c22 0 36-12 36-32s-14-32-36-32h-28v64zm144-60h40l64 144h-44l-12-28h-56l-12 28h-44l64-144zm24 84 20-48-20 48z"/>
+</svg>

@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
+import { markAppShellLoaded } from '@/lib/pwa-boot';
 
 declare global {
     const route: typeof routeFn;
@@ -46,8 +47,8 @@ createInertiaApp({
             </I18nextProvider>,
         );
 
-        // Hard refresh / first paint: remove the Blade boot loader once React is mounted.
-        document.getElementById('app-boot-loader')?.remove();
+        // Hard refresh / first paint: fade in shell and remove boot loader once React mounts.
+        markAppShellLoaded();
     },
     // Top progress bar disabled on purpose — feedback comes from skeletons
     // (GET navigations) and button/upload spinners (form submits) instead.

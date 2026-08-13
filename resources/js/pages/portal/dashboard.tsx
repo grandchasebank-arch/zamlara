@@ -12,7 +12,7 @@ import {
     PortalTableRow,
     TableBody,
 } from '@/components/portal/portal-table-card';
-import { QuickActionTile } from '@/components/portal/quick-action-tile';
+import { QuickActionSlider } from '@/components/portal/quick-action-slider';
 import { StatChip } from '@/components/portal/stat-chip';
 import { StatusBadge } from '@/components/portal/status-badge';
 import PortalLayout from '@/layouts/portal/portal-layout';
@@ -113,19 +113,8 @@ export default function Dashboard({ upgradeRequests, recentDeposits }: Dashboard
                                     <CardTitle className="text-xl">{dashboard.quick_actions_title}</CardTitle>
                                     <CardDescription>{dashboard.quick_actions_subtitle}</CardDescription>
                                 </CardHeader>
-                                <CardContent>
-                                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                                        {dashboard.quick_actions.map((action) => (
-                                            <QuickActionTile
-                                                key={action.key}
-                                                label={action.label ?? action.title ?? action.key}
-                                                description={action.description}
-                                                href={action.href ?? action.url ?? '#'}
-                                                icon={action.icon}
-                                                tone={action.tone}
-                                            />
-                                        ))}
-                                    </div>
+                                <CardContent className="min-w-0 overflow-x-clip">
+                                    <QuickActionSlider actions={dashboard.quick_actions} />
                                 </CardContent>
                             </Card>
                         )}

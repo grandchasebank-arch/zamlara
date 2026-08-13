@@ -1,20 +1,14 @@
 import { useEffect, useState } from 'react';
 
-export type Appearance = 'light' | 'dark' | 'system';
+import { applyBodyTheme, resolveIsDark, syncThemeColorMeta, type Appearance } from '@/lib/pwa-boot';
 
-const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-const applyTheme = (appearance: Appearance) => {
-    const isDark = appearance === 'dark' || (appearance === 'system' && prefersDark());
-
-    document.documentElement.classList.toggle('dark', isDark);
-};
+export type { Appearance };
 
 const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 const handleSystemThemeChange = () => {
-    const currentAppearance = localStorage.getItem('appearance') as Appearance;
-    applyTheme(currentAppearance || 'system');
+    const currentAppearance = (localStorage.getItem('appearance') as Appearance) || 'system';
+    applyBodyTheme(currentAppearance);
 };
 
 /** Ref-count so multiple useAppearance() callers share one listener. */
@@ -22,8 +16,7 @@ let systemThemeListenerCount = 0;
 
 export function initializeTheme() {
     const savedAppearance = (localStorage.getItem('appearance') as Appearance) || 'system';
-
-    applyTheme(savedAppearance);
+    applyBodyTheme(savedAppearance);
 }
 
 export function useAppearance() {
@@ -32,7 +25,7 @@ export function useAppearance() {
     const updateAppearance = (mode: Appearance) => {
         setAppearance(mode);
         localStorage.setItem('appearance', mode);
-        applyTheme(mode);
+        applyBodyTheme(mode);
     };
 
     useEffect(() => {
@@ -41,6 +34,9 @@ export function useAppearance() {
 
         if (systemThemeListenerCount === 0) {
             mediaQuery.addEventListener('change', handleSystemThemeChange);
+            window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+                syncThemeColorMeta(resolveIsDark((localStorage.getItem('appearance') as Appearance) || 'system'));
+            });
         }
         systemThemeListenerCount += 1;
 

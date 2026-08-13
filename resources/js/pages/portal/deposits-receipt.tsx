@@ -84,7 +84,7 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
         >
             <Head title="Deposit receipt" />
 
-            <div className="space-y-6 pb-24">
+            <div className="portal-fixed-bottom-clearance space-y-6">
                 {flash.error && (
                     <Alert variant="destructive">
                         <AlertDescription>{flash.error}</AlertDescription>
@@ -185,8 +185,8 @@ export default function DepositsReceipt({ deposit }: DepositsReceiptProps) {
                 </Card>
             </div>
 
-            <div className="bg-background/95 border-border fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur supports-[backdrop-filter]:bg-background/80">
-                <div className="mx-auto flex w-full max-w-4xl gap-2 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+            <div className="portal-fixed-bottom-bar bg-background/95 border-border fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur supports-[backdrop-filter]:bg-background/80">
+                <div className="mx-auto flex w-full max-w-4xl gap-2 px-4 py-3 md:px-6">
                     <Button
                         variant="outline"
                         className="min-w-0 flex-1"

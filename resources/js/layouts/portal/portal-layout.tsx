@@ -47,6 +47,9 @@ export default function PortalLayout({
     const resolvedMaxWidth =
         maxWidth ?? (page ? resolvePortalPageMaxWidth(page, layout) : undefined) ?? (layout.default_page_max_width as PortalMaxWidth) ?? '7xl';
     const maxWidthClass = resolvedMaxWidth !== 'full' ? resolvePortalMaxWidthClass(resolvedMaxWidth, layout) : undefined;
+    const tabDestinations = portalTheme?.mobile_nav?.visible_on_components ?? [];
+    const isTabDestination = page != null && tabDestinations.includes(`portal/${page}`);
+    const effectiveHideTitleOnMobile = hideTitleOnMobile || (isTabDestination && !back);
 
     if (back && title) {
         return (
@@ -77,7 +80,7 @@ export default function PortalLayout({
                         title={title}
                         description={description}
                         actions={headerActions}
-                        hideTitleOnMobile={hideTitleOnMobile}
+                        hideTitleOnMobile={effectiveHideTitleOnMobile}
                     />
                 )}
                 <div className={cn('flex min-w-0 max-w-full flex-col gap-6', maxWidthClass)}>

@@ -68,7 +68,7 @@ export function CloseAccountRequest({ enabled, pending }: CloseAccountRequestPro
                     <Sheet open={open} onOpenChange={handleOpenChange}>
                         <SheetContent
                             side="bottom"
-                            className="max-h-[90dvh] overflow-y-auto rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))] md:mx-auto md:max-w-lg md:rounded-t-xl"
+                            className="portal-sheet-content max-h-[90dvh] overflow-y-auto rounded-t-2xl md:mx-auto md:max-w-lg md:rounded-t-xl"
                         >
                             <SheetHeader className="text-left">
                                 <SheetTitle>Close account</SheetTitle>

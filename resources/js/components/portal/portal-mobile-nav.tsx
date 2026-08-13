@@ -45,14 +45,14 @@ function NavLink({
             aria-busy={pending || undefined}
             onClick={() => onNavigate?.(href)}
             className={cn(
-                'relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-1 text-[10px] font-medium transition-colors active:scale-95',
+                'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-0.5 text-[10px] font-medium transition-colors active:scale-95',
                 active || pending ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
                 !compact && 'flex-none',
             )}
         >
             <span
                 className={cn(
-                    'flex size-10 items-center justify-center rounded-full transition-colors',
+                    'flex size-9 items-center justify-center rounded-full transition-colors',
                     active || pending ? 'bg-primary/10' : 'bg-transparent',
                     pending && 'ring-primary/40 animate-pulse ring-2',
                 )}
@@ -111,31 +111,33 @@ export function PortalMobileNav() {
         return (
             <nav
                 aria-label={t('nav.mobile')}
-                className="bg-background fixed right-0 bottom-0 left-0 z-50 flex h-16 items-center justify-around border-t px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
+                className="portal-mobile-nav bg-background fixed inset-x-0 bottom-0 z-50 touch-manipulation border-t md:hidden"
             >
-                {items.map((item) => {
-                    const href = item.url ?? item.href ?? '#';
-                    const active = isNavItemActive(highlightUrl, href);
-                    const pending = pendingHref !== null && isNavItemActive(pendingHref, href);
-                    const showUnread = href === '/notifications' && unreadNotificationCount > 0;
+                <div className="portal-mobile-nav__inner flex items-center justify-around px-2">
+                    {items.map((item) => {
+                        const href = item.url ?? item.href ?? '#';
+                        const active = isNavItemActive(highlightUrl, href);
+                        const pending = pendingHref !== null && isNavItemActive(pendingHref, href);
+                        const showUnread = href === '/notifications' && unreadNotificationCount > 0;
 
-                    return (
-                        <div key={item.key} className="relative flex flex-1">
-                            <NavLink
-                                item={item}
-                                active={active}
-                                pending={pending}
-                                compact
-                                onNavigate={markNavigating}
-                            />
-                            {showUnread && (
-                                <span className="bg-primary text-primary-foreground absolute top-0 right-1/4 flex size-4 items-center justify-center rounded-full text-[9px]">
-                                    {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
-                                </span>
-                            )}
-                        </div>
-                    );
-                })}
+                        return (
+                            <div key={item.key} className="relative flex flex-1">
+                                <NavLink
+                                    item={item}
+                                    active={active}
+                                    pending={pending}
+                                    compact
+                                    onNavigate={markNavigating}
+                                />
+                                {showUnread && (
+                                    <span className="bg-primary text-primary-foreground absolute top-0 right-1/4 flex size-4 items-center justify-center rounded-full text-[9px]">
+                                        {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                                    </span>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
             </nav>
         );
     }
@@ -144,7 +146,7 @@ export function PortalMobileNav() {
         <>
             <nav
                 aria-label={t('nav.mobile')}
-                className="fixed right-0 bottom-0 left-0 z-50 md:hidden"
+                className="portal-mobile-nav fixed right-0 bottom-0 left-0 z-50 md:hidden"
             >
                 <div className="border-border bg-card mx-2 mb-1 rounded-t-3xl border-t shadow-lg">
                     <div className="relative flex items-center justify-between px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
@@ -202,7 +204,7 @@ export function PortalMobileNav() {
             </nav>
 
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <SheetContent side="bottom" className="rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
+                <SheetContent side="bottom" className="portal-sheet-content rounded-t-2xl">
                     <SheetHeader>
                         <SheetTitle>{t('nav.menu')}</SheetTitle>
                     </SheetHeader>

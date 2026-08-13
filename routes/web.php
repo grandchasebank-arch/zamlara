@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DepositProofController;
 use App\Http\Controllers\Admin\UserImpersonationController;
+use App\Http\Controllers\PwaManifestController;
 use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\DepositController;
@@ -11,6 +12,8 @@ use App\Http\Controllers\Portal\ReceiptController;
 use App\Http\Controllers\Portal\UpgradeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+Route::get('/manifest.webmanifest', PwaManifestController::class)->name('pwa.manifest');
 
 Route::get('/preview-mail', function () {
     abort_unless(app()->environment('local'), 404);

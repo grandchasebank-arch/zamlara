@@ -40,7 +40,7 @@ return [
         'max_width_class' => env('PORTAL_THEME_MAX_WIDTH_CLASS', 'max-w-[88rem]'),
         'sidebar_width' => env('PORTAL_THEME_SIDEBAR_WIDTH', '16rem'),
         'content_padding' => env('PORTAL_THEME_CONTENT_PADDING', '1.5rem'),
-        'mobile_nav_clearance' => env('PORTAL_THEME_MOBILE_NAV_CLEARANCE', '5rem'),
+        'mobile_nav_clearance' => env('PORTAL_THEME_MOBILE_NAV_CLEARANCE', 'calc(3.5rem + env(safe-area-inset-bottom, 0px))'),
         'card_radius' => env('PORTAL_THEME_CARD_RADIUS', '0.75rem'),
         'default_page_max_width' => env('PORTAL_THEME_DEFAULT_PAGE_MAX_WIDTH', '7xl'),
         /*

@@ -2,6 +2,7 @@ import { FormField } from '@/components/portal/form-field';
 import { PortalIcon } from '@/components/portal/portal-icon';
 import { PortalSubmitButton } from '@/components/portal/portal-submit-button';
 import { SelectableCard } from '@/components/portal/selectable-card';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import PortalLayout from '@/layouts/portal/portal-layout';

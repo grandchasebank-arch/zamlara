@@ -31,11 +31,11 @@ export function PortalPageHeader({
         return (
             <>
                 {/* Spacer for fixed bar on mobile; desktop uses in-flow sticky */}
-                <div className="h-14 shrink-0 sm:h-[3.75rem] md:hidden" aria-hidden />
+                <div className="portal-fixed-top-spacer h-14 shrink-0 sm:h-[3.75rem] md:hidden" aria-hidden />
                 <header
                     className={cn(
-                        'z-30 border-b border-border/80 bg-background/95 px-4 py-3 backdrop-blur-md supports-backdrop-filter:bg-background/80 md:px-6',
-                        'fixed top-0 right-0 left-0 md:sticky md:top-0',
+                        'portal-fixed-top-bar z-30 border-b border-border/80 bg-background/95 px-4 py-3 backdrop-blur-md supports-backdrop-filter:bg-background/80 md:px-6',
+                        'fixed right-0 left-0 md:sticky md:top-0',
                         className,
                     )}
                 >

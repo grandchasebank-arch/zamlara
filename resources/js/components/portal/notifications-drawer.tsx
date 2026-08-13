@@ -170,7 +170,7 @@ export function NotificationsDrawer() {
                 <SheetContent
                     side="right"
                     showClose={false}
-                    className="z-[55] flex h-full w-full flex-col gap-0 border-l p-0 sm:max-w-md"
+                    className="portal-sheet-content z-[55] flex h-full w-full flex-col gap-0 border-l p-0 sm:max-w-md"
                 >
                     <SheetHeader className="border-border space-y-0 border-b p-0 text-center">
                         <div className="relative flex items-center justify-center px-4 py-3">
@@ -292,7 +292,7 @@ export function NotificationsDrawer() {
                 <SheetContent
                     side="right"
                     showClose={false}
-                    className="z-[60] flex w-full flex-col gap-0 border-l p-0 sm:max-w-md"
+                    className="portal-sheet-content z-[60] flex w-full flex-col gap-0 border-l p-0 sm:max-w-md"
                 >
                     <div className="border-border flex items-center border-b px-4 py-3">
                         <Button
